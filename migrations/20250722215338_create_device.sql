@@ -1,0 +1,9 @@
+-- migrate:up
+CREATE TABLE IF NOT EXISTS device (
+  id VARCHAR(255) PRIMARY KEY,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NULL
+);
+
+-- migrate:down
+DROP TABLE IF EXISTS device;
