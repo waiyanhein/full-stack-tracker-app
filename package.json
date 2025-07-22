@@ -1,0 +1,12 @@
+{
+  "name": "fullstack-tech-test-waiyanhein",
+  "version": "1.0.0",
+  "license": "ISC",
+  "author": "Waiyan Hein",
+  "type": "commonjs",
+  "scripts": {
+    "dbmate:up": "docker-compose up -d",
+    "dbmate:migrate": "docker-compose run --rm dbmate -d /opt/migrations migrate",
+    "dbmate:down": "docker-compose run --rm dbmate -d /opt/migrations down"
+  }
+}
