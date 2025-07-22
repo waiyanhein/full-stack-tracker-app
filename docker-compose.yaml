@@ -1,0 +1,28 @@
+services:
+  db:
+    container_name: db
+    image: postgis/postgis:17-3.5
+    restart: always
+    shm_size: 128mb
+    ports:
+      - 5432:5432
+    environment:
+      POSTGRES_USER: root
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: root
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready", "-d", "root"]
+      interval: 30s
+      timeout: 60s
+      retries: 5
+      start_period: 30s
+
+  dbmate:
+    container_name: dbmate
+    image: amacneil/dbmate
+    command: -u postgres://root:password@db:5432/root?sslmode=disable -d /opt/migrations --migrations-table schema_migrations --wait migrate
+    volumes:
+      - ./migrations:/opt/migrations/
+    depends_on:
+      db:
+        condition: service_healthy
