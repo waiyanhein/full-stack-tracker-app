@@ -2,11 +2,9 @@ import {DeviceSchema} from '../../src/schemas/deviceSchema';
 import {faker} from '@faker-js/faker';
 import {getTestPgPool} from '../context';
 
-type GeneratableDevice = DeviceSchema;
-
 export const generateTestDevice = (
-  override: Partial<GeneratableDevice> = {},
-): GeneratableDevice => {
+  override: Partial<DeviceSchema> = {},
+): DeviceSchema => {
   return {
     id: faker.string.uuid(),
     created_at: faker.date.recent(),
@@ -15,7 +13,7 @@ export const generateTestDevice = (
 };
 
 export const createTestDevice = async (
-  override: Partial<GeneratableDevice> = {},
+  override: Partial<DeviceSchema> = {},
 ): Promise<DeviceSchema> => {
   const data = generateTestDevice(override);
   const result = await getTestPgPool().query(
@@ -24,9 +22,3 @@ export const createTestDevice = async (
   );
   return result.rows[0];
 };
-
-// export const createTestDevices = async (
-//     data: Partial<GeneratableDevice>[] = [],
-// ): Promise<GeneratableDevice> => {
-//     const finalData = data.map(generateTestDevice);
-// };

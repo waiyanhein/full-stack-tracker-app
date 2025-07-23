@@ -11,6 +11,7 @@ export type DeviceLocationSchema = {
   altitude_accuracy: number;
   heading: number;
   speed: number;
+  distance_meters: number;
   client_timestamp: Date;
   created_at: Date;
 };

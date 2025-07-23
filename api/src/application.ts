@@ -54,10 +54,17 @@ export class Application {
       }),
     );
     this.express.post(
-      '/device-location/:deviceId',
+      '/device-location',
       authenticate,
       asyncRequestHandler(async (req, res) => {
         await deviceLocationController.ingest(req, res);
+      }),
+    );
+    this.express.get(
+      '/device-location',
+      authenticate,
+      asyncRequestHandler(async (req, res) => {
+        await deviceLocationController.findNearestLocations(req, res);
       }),
     );
   }

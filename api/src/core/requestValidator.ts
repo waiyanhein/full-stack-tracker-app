@@ -7,7 +7,9 @@ import {
 } from '../errors/requestValidationError';
 
 /**
- * @TODO - trying converting this into a decorator.
+ * @TODO
+ * - trying converting this into a decorator.
+ * - validate and validateQsParams are almost identical. Refactor.
  */
 export abstract class RequestValidator<
   ValidatableSchema extends zod.ZodTypeAny,
@@ -18,7 +20,24 @@ export abstract class RequestValidator<
     request: Request,
   ): Promise<zod.infer<ValidatableSchema>> {
     try {
-      const rawPayload: ValidatableSchema = request.body;
+      const rawPayload = request.body;
+      const validatedPayload = await this.getSchema().parseAsync(rawPayload);
+
+      return validatedPayload;
+    } catch (e) {
+      if (e instanceof ZodError) {
+        throw this.parseValidationError(e);
+      }
+
+      throw e;
+    }
+  }
+
+  public async validateQsParams(
+    request: Request,
+  ): Promise<zod.infer<ValidatableSchema>> {
+    try {
+      const rawPayload = request.query;
       const validatedPayload = await this.getSchema().parseAsync(rawPayload);
 
       return validatedPayload;

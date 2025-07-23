@@ -1,5 +1,6 @@
 import {Application} from '../../../src/application';
 import {
+  assertResponseHasValidationError,
   getTestPgPool,
   initTestApp,
   withDatabase,
@@ -13,7 +14,7 @@ import Container from 'typedi';
 import {AuthService} from '../../../src/services/domain/authService';
 import * as jwt from 'jsonwebtoken';
 
-describe('POST /device-location/:deviceId', () => {
+describe('POST /device-location', () => {
   const mockDate = new Date('2025-01-01T12:11:12.000Z');
   withMockDateAll(mockDate);
   withDatabase();
@@ -35,7 +36,7 @@ describe('POST /device-location/:deviceId', () => {
     };
 
     const response = await supertest(app.express)
-      .post(`/device-location/${device.id}`)
+      .post('/device-location')
       .set('Authorization', `Bearer ${authToken}`)
       .send(payload);
     expect(response.status).toBe(200);
@@ -76,33 +77,33 @@ describe('POST /device-location/:deviceId', () => {
     );
 
     const response = await supertest(app.express)
-      .post(`/device-location/${device.id}`)
+      .post('/device-location')
       .set('Authorization', `Bearer ${invalidAuthToken}`)
       .send(payload);
     expect(response.status).toBe(401);
   });
 
   it('should not allow to ingest locations data if the auth token is not provided', async () => {
-    const device = await createTestDevice();
+    await createTestDevice();
     const payload = {
       locations: [generateLocationReqDto()],
     };
 
     const response = await supertest(app.express)
-      .post(`/device-location/${device.id}`)
+      .post('/device-location')
       .send(payload);
     expect(response.status).toBe(401);
   });
 
   it('should not allow to ingest locations data if the device id is invalid', async () => {
-    const device = await createTestDevice();
+    await createTestDevice();
     const authToken = authService.generateAuthToken('invalid-device-id');
     const payload = {
       locations: [generateLocationReqDto()],
     };
 
     const response = await supertest(app.express)
-      .post(`/device-location/${device.id}`)
+      .post('/device-location')
       .set('Authorization', `Bearer ${authToken}`)
       .send(payload);
     expect(response.status).toBe(401);
@@ -330,7 +331,7 @@ describe('POST /device-location/:deviceId', () => {
         const authToken = authService.generateAuthToken(device.id);
 
         const response = await supertest(app.express)
-          .post(`/device-location/${device.id}`)
+          .post('/device-location')
           .set('Authorization', `Bearer ${authToken}`)
           .send(payload);
         expect(response.status).toBe(422);
@@ -351,29 +352,5 @@ describe('POST /device-location/:deviceId', () => {
       speed: faker.number.float(),
       clientTimestamp: faker.date.recent().toISOString(),
     };
-  };
-
-  const assertResponseHasValidationError = (
-    response: supertest.Response,
-    expectedError: {fieldName: string; error: string},
-  ) => {
-    expect(response.status).toBe(422);
-    expect(response.body?.errors?.length > 0).toBeTruthy();
-    /**
-     * @TODO - find a better/ cleaner way.
-     */
-    let hasExpectedError = false;
-    for (const fieldError of response.body!.errors) {
-      if (fieldError.fieldName === expectedError.fieldName) {
-        hasExpectedError = fieldError.errors.includes(expectedError.error);
-        if (!hasExpectedError) {
-          console.error(`Expected error not found: ${expectedError.error}`);
-          console.error('Field errors:');
-          console.error(fieldError.errors);
-        }
-      }
-    }
-
-    expect(hasExpectedError).toBeTruthy();
   };
 });

@@ -4,6 +4,7 @@ import Container from 'typedi';
 import {PgService} from '../src/services/core/pgService';
 import {deviceTable} from '../src/schemas/deviceSchema';
 import timekeeper from 'timekeeper';
+import supertest from 'supertest';
 
 let app: Application | null = null;
 
@@ -55,4 +56,28 @@ export const withMockDateAll = (mockDate: Date) => {
     // jest.useRealTimers();
     timekeeper.reset();
   });
+};
+
+export const assertResponseHasValidationError = (
+  response: supertest.Response,
+  expectedError: {fieldName: string; error: string},
+) => {
+  expect(response.status).toBe(422);
+  expect(response.body?.errors?.length > 0).toBeTruthy();
+  /**
+   * @TODO - find a better/ cleaner way.
+   */
+  let hasExpectedError = false;
+  for (const fieldError of response.body!.errors) {
+    if (fieldError.fieldName === expectedError.fieldName) {
+      hasExpectedError = fieldError.errors.includes(expectedError.error);
+      if (!hasExpectedError) {
+        console.error(`Expected error not found: ${expectedError.error}`);
+        console.error('Field errors:');
+        console.error(fieldError.errors);
+      }
+    }
+  }
+
+  expect(hasExpectedError).toBeTruthy();
 };
