@@ -11,6 +11,10 @@
   },
   "include": [
     "src/**/*.ts",
-    "test/**/*.ts"
+    "test/**/*.ts",
+  ],
+  "files": [
+    // "typings/express/index.d.ts",
+    "jest.config.ts",
   ]
 }
