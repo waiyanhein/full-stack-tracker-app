@@ -24,3 +24,9 @@ export const createTestDevice = async (
   );
   return result.rows[0];
 };
+
+// export const createTestDevices = async (
+//     data: Partial<GeneratableDevice>[] = [],
+// ): Promise<GeneratableDevice> => {
+//     const finalData = data.map(generateTestDevice);
+// };

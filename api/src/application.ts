@@ -9,6 +9,8 @@ import Container, {Service} from 'typedi';
 import {PgService} from './services/core/pgService';
 import path from 'path';
 import {asyncRequestHandler} from './core/request';
+import {DeviceLocationController} from './controllers/deviceLocationController';
+import {authenticate} from './middlewares/authenticate';
 
 dotenv.config({
   path: path.resolve(
@@ -44,10 +46,18 @@ export class Application {
    */
   private registerRoutes() {
     const deviceController = Container.get(DeviceController);
+    const deviceLocationController = Container.get(DeviceLocationController);
     this.express.post(
       '/device',
       asyncRequestHandler(async (req, res) => {
         await deviceController.register(req, res);
+      }),
+    );
+    this.express.post(
+      '/device-location/:deviceId',
+      authenticate,
+      asyncRequestHandler(async (req, res) => {
+        await deviceLocationController.ingest(req, res);
       }),
     );
   }

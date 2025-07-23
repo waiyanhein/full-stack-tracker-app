@@ -24,9 +24,7 @@ export class DeviceService {
     return result.rows[0];
   }
 
-  public async findOneByDeviceId(
-    deviceId: string,
-  ): Promise<DeviceSchema | null> {
+  public async findOneById(deviceId: string): Promise<DeviceSchema | null> {
     const result = await this.pgService
       .getPool()
       .query(`SELECT * FROM ${deviceTable} WHERE id = $1`, [deviceId]);

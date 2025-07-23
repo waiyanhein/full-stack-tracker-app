@@ -14,7 +14,7 @@
     "test/**/*.ts",
   ],
   "files": [
-    // "typings/express/index.d.ts",
+    "typings/express/index.d.ts",
     "jest.config.ts",
   ]
 }

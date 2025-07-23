@@ -1,6 +1,7 @@
 import {NextFunction, Request, Response, RequestHandler} from 'express';
 import Container from 'typedi';
 import {LogService} from '../services/core/logService';
+import {RequestValidationError} from '../errors/requestValidationError';
 
 export const asyncRequestHandler = (
   fn: (
@@ -18,10 +19,16 @@ export const asyncRequestHandler = (
       await fn(wrapperReq, wrapperRes, wrapperNext);
     } catch (e) {
       /**
-       * @todo - alert or log the error
-       * @todo - implement application error handler.
+       * @todo - refactor this into its own error handler function if needed (global error handler)
        */
-      Container.get(LogService).logError(e);
+      if (e instanceof RequestValidationError) {
+        return wrapperRes.status(422).json({
+          message: e.message,
+          errors: e.fieldErrors,
+        });
+      } else {
+        Container.get(LogService).logError(e);
+      }
       return wrapperNext(e);
     }
   };

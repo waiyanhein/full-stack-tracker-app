@@ -20,7 +20,7 @@ export class DeviceController {
     const inputDeviceId = req.body.deviceId ?? null;
     let device: DeviceSchema | null = null;
     if (inputDeviceId) {
-      device = await this.deviceService.findOneByDeviceId(inputDeviceId);
+      device = await this.deviceService.findOneById(inputDeviceId);
     }
     if (!device) {
       device = await this.deviceService.createOne(req.body.deviceId ?? null);
@@ -29,6 +29,4 @@ export class DeviceController {
 
     return res.json({authToken}).status(200);
   }
-
-  public async refreshSession() {}
 }
