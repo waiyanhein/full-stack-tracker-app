@@ -13,9 +13,6 @@ import Container from 'typedi';
 import {AuthService} from '../../../src/services/domain/authService';
 import * as jwt from 'jsonwebtoken';
 
-/**
- * @TODO - add tests to cover the validation logic.
- */
 describe('POST /device-location/:deviceId', () => {
   const mockDate = new Date('2025-01-01T12:11:12.000Z');
   withMockDateAll(mockDate);
