@@ -111,6 +111,238 @@ describe('POST /device-location/:deviceId', () => {
     expect(response.status).toBe(401);
   });
 
+  describe('validation', () => {
+    it.each([
+      {
+        payload: {
+          locations: undefined,
+        },
+        expectedError: {
+          fieldName: 'locations',
+          error: 'locations is required',
+        },
+      },
+      {
+        payload: {
+          locations: [],
+        },
+        expectedError: {
+          fieldName: 'locations',
+          error: 'locations is required',
+        },
+      },
+      {
+        payload: {
+          locations: [
+            {
+              latitude: undefined,
+            },
+          ],
+        },
+        expectedError: {
+          fieldName: 'locations.0.latitude',
+          error: 'latitude is required and must be a number',
+        },
+      },
+      {
+        payload: {
+          locations: [
+            {
+              latitude: 'invalid-value',
+            },
+          ],
+        },
+        expectedError: {
+          fieldName: 'locations.0.latitude',
+          error: 'latitude is required and must be a number',
+        },
+      },
+      {
+        payload: {
+          locations: [
+            {
+              longitude: undefined,
+            },
+          ],
+        },
+        expectedError: {
+          fieldName: 'locations.0.longitude',
+          error: 'longitude is required and must be a number',
+        },
+      },
+      {
+        payload: {
+          locations: [
+            {
+              longitude: undefined,
+            },
+          ],
+        },
+        expectedError: {
+          fieldName: 'locations.0.longitude',
+          error: 'longitude is required and must be a number',
+        },
+      },
+      {
+        payload: {
+          locations: [
+            {
+              longitude: 'invalid-value',
+            },
+          ],
+        },
+        expectedError: {
+          fieldName: 'locations.0.longitude',
+          error: 'longitude is required and must be a number',
+        },
+      },
+      {
+        payload: {
+          locations: [
+            {
+              speed: undefined,
+            },
+          ],
+        },
+        expectedError: {
+          fieldName: 'locations.0.speed',
+          error: 'speed is required and must be a number',
+        },
+      },
+      {
+        payload: {
+          locations: [
+            {
+              speed: 'invalid-value',
+            },
+          ],
+        },
+        expectedError: {
+          fieldName: 'locations.0.speed',
+          error: 'speed is required and must be a number',
+        },
+      },
+      {
+        payload: {
+          locations: [
+            {
+              altitude: undefined,
+            },
+          ],
+        },
+        expectedError: {
+          fieldName: 'locations.0.altitude',
+          error: 'altitude is required and must be a number',
+        },
+      },
+      {
+        payload: {
+          locations: [
+            {
+              altitude: 'invalid-value',
+            },
+          ],
+        },
+        expectedError: {
+          fieldName: 'locations.0.altitude',
+          error: 'altitude is required and must be a number',
+        },
+      },
+      {
+        payload: {
+          locations: [
+            {
+              altitudeAccuracy: undefined,
+            },
+          ],
+        },
+        expectedError: {
+          fieldName: 'locations.0.altitudeAccuracy',
+          error: 'altitudeAccuracy is required and must be a number',
+        },
+      },
+      {
+        payload: {
+          locations: [
+            {
+              altitudeAccuracy: 'invalid-value',
+            },
+          ],
+        },
+        expectedError: {
+          fieldName: 'locations.0.altitudeAccuracy',
+          error: 'altitudeAccuracy is required and must be a number',
+        },
+      },
+      {
+        payload: {
+          locations: [
+            {
+              heading: undefined,
+            },
+          ],
+        },
+        expectedError: {
+          fieldName: 'locations.0.heading',
+          error: 'heading is required and must be a number',
+        },
+      },
+      {
+        payload: {
+          locations: [
+            {
+              heading: 'invalid-value',
+            },
+          ],
+        },
+        expectedError: {
+          fieldName: 'locations.0.heading',
+          error: 'heading is required and must be a number',
+        },
+      },
+      {
+        payload: {
+          locations: [
+            {
+              clientTimestamp: undefined,
+            },
+          ],
+        },
+        expectedError: {
+          fieldName: 'locations.0.clientTimestamp',
+          error: 'clientTimestamp is required and must be a valid ISO datetime',
+        },
+      },
+      {
+        payload: {
+          locations: [
+            {
+              clientTimestamp: 12445645, // invalid value
+            },
+          ],
+        },
+        expectedError: {
+          fieldName: 'locations.0.clientTimestamp',
+          error: 'clientTimestamp is required and must be a valid ISO datetime',
+        },
+      },
+    ])(
+      'should fail validation with error "$expectedError.error" for "$expectedError.fieldName" field',
+      async ({payload, expectedError}) => {
+        const device = await createTestDevice();
+        const authToken = authService.generateAuthToken(device.id);
+
+        const response = await supertest(app.express)
+          .post(`/device-location/${device.id}`)
+          .set('Authorization', `Bearer ${authToken}`)
+          .send(payload);
+        expect(response.status).toBe(422);
+
+        assertResponseHasValidationError(response, expectedError);
+      },
+    );
+  });
+
   const generateLocationReqDto = () => {
     return {
       latitude: faker.location.latitude(),
@@ -122,5 +354,29 @@ describe('POST /device-location/:deviceId', () => {
       speed: faker.number.float(),
       clientTimestamp: faker.date.recent().toISOString(),
     };
+  };
+
+  const assertResponseHasValidationError = (
+    response: supertest.Response,
+    expectedError: {fieldName: string; error: string},
+  ) => {
+    expect(response.status).toBe(422);
+    expect(response.body?.errors?.length > 0).toBeTruthy();
+    /**
+     * @TODO - find a better/ cleaner way.
+     */
+    let hasExpectedError = false;
+    for (const fieldError of response.body!.errors) {
+      if (fieldError.fieldName === expectedError.fieldName) {
+        hasExpectedError = fieldError.errors.includes(expectedError.error);
+        if (!hasExpectedError) {
+          console.error(`Expected error not found: ${expectedError.error}`);
+          console.error('Field errors:');
+          console.error(fieldError.errors);
+        }
+      }
+    }
+
+    expect(hasExpectedError).toBeTruthy();
   };
 });
