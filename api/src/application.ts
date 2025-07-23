@@ -4,7 +4,7 @@ import dotenv from 'dotenv';
 import cors from 'cors';
 import helmet from 'helmet';
 import hpp from 'hpp';
-import {DeviceLocationController} from './controllers/deviceLocationController';
+import {DeviceController} from './controllers/deviceController';
 import Container, {Service} from 'typedi';
 import {PgService} from './services/core/pgService';
 import path from 'path';
@@ -43,11 +43,11 @@ export class Application {
    * @todo - refactor this into its own folder to separate concerns or if it becomes cubersome to maintain.
    */
   private registerRoutes() {
-    const deviceLocationController = Container.get(DeviceLocationController);
+    const deviceController = Container.get(DeviceController);
     this.express.post(
       '/device',
       asyncRequestHandler(async (req, res) => {
-        await deviceLocationController.register(req, res);
+        await deviceController.register(req, res);
       }),
     );
   }

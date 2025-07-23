@@ -5,7 +5,7 @@ import {AuthService} from '../services/domain/authService';
 import {DeviceSchema} from '../schemas/deviceSchema';
 
 @Service()
-export class DeviceLocationController {
+export class DeviceController {
   constructor(
     private readonly deviceService: DeviceService,
     private readonly authService: AuthService,
