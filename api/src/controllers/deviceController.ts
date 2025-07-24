@@ -51,14 +51,14 @@ export class DeviceController {
     }
     const payload = this.authService.verifyAuthToken(authToken);
     if (!payload) {
-      return res.status(401).json({
+      return res.status(200).json({
         refreshRequired: true,
         error: 'Session is invalid.',
       });
     }
     const device = await this.deviceService.findOneById(payload.deviceId);
     if (isNil(device)) {
-      return res.status(401).json({
+      return res.status(200).json({
         refreshRequired: true,
         error: 'Session is invalid.',
       });

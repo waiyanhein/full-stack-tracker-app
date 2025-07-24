@@ -25,7 +25,7 @@ describe('POST /device/validate-session', () => {
     });
   });
 
-  it('should return 401 with refreshRequired true when auth token is invalid', async () => {
+  it('should return 200 with error message and refreshRequired true when auth token is invalid', async () => {
     const device = await createTestDevice();
     const invalidAuthToken = jwt.sign(
       {
@@ -40,14 +40,14 @@ describe('POST /device/validate-session', () => {
       .post('/device/validate-session')
       .set('Authorization', `Bearer ${invalidAuthToken}`)
       .send({});
-    expect(response.status).toBe(401);
+    expect(response.status).toBe(200);
     expect(response.body).toEqual({
       error: 'Session is invalid.',
       refreshRequired: true,
     });
   });
 
-  it('should return 401 with refreshRequired true when device with the provided device id no longer exists', async () => {
+  it('should return 200 with error message and refreshRequired true when device with the provided device id no longer exists', async () => {
     const configService = Container.get(ConfigService);
     const device = await createTestDevice();
     const validAuthToken = jwt.sign(
@@ -66,7 +66,7 @@ describe('POST /device/validate-session', () => {
       .post('/device/validate-session')
       .set('Authorization', `Bearer ${validAuthToken}`)
       .send({});
-    expect(response.status).toBe(401);
+    expect(response.status).toBe(200);
     expect(response.body).toEqual({
       error: 'Session is invalid.',
       refreshRequired: true,
