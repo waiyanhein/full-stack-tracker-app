@@ -53,7 +53,7 @@ export class Application {
         await deviceController.register(req, res);
       }),
     );
-    this.express.post(
+    this.express.get(
       '/device/validate-session',
       asyncRequestHandler(async (req, res) => {
         await deviceController.validateSession(req, res);

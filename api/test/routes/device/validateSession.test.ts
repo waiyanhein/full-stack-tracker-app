@@ -16,7 +16,7 @@ describe('POST /device/validate-session', () => {
 
   it('should return 401 with refreshRequired false when auth token is not provided', async () => {
     const response = await supertest(app.express)
-      .post('/device/validate-session')
+      .get('/device/validate-session')
       .send({});
     expect(response.status).toBe(401);
     expect(response.body).toEqual({
@@ -37,7 +37,7 @@ describe('POST /device/validate-session', () => {
       },
     );
     const response = await supertest(app.express)
-      .post('/device/validate-session')
+      .get('/device/validate-session')
       .set('Authorization', `Bearer ${invalidAuthToken}`)
       .send({});
     expect(response.status).toBe(200);
@@ -63,7 +63,7 @@ describe('POST /device/validate-session', () => {
       device.id,
     ]);
     const response = await supertest(app.express)
-      .post('/device/validate-session')
+      .get('/device/validate-session')
       .set('Authorization', `Bearer ${validAuthToken}`)
       .send({});
     expect(response.status).toBe(200);
@@ -86,7 +86,7 @@ describe('POST /device/validate-session', () => {
       },
     );
     const response = await supertest(app.express)
-      .post('/device/validate-session')
+      .get('/device/validate-session')
       .set('Authorization', `Bearer ${validAuthToken}`)
       .send({});
     expect(response.status).toBe(200);
