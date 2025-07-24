@@ -1,11 +1,8 @@
 {
-  "compilerOptions": {
-    "rootDir": ".",
-    "outDir": "build"
-  },
-  "files": [],
-  "references": [
-    { "path": "./tsconfig.app.json" },
-    { "path": "./tsconfig.node.json" }
-  ]
+    "compilerOptions": {
+        "rootDir": ".",
+        "outDir": "build"
+    },
+    "files": [],
+    "references": [{ "path": "./tsconfig.app.json" }, { "path": "./tsconfig.node.json" }]
 }
