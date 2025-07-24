@@ -367,6 +367,52 @@ describe('POST /device-location', () => {
             'timestamp is required and must be a positive number (milliseconds since epoch)',
         },
       },
+      {
+        payload: {
+          locations: [
+            {
+              coords: {
+                latitude: faker.location.latitude(),
+                longitude: faker.location.longitude(),
+                accuracy: faker.number.float(),
+                altitude: faker.number.float(),
+                altitudeAccuracy: faker.helpers.arrayElement([
+                  faker.number.float(),
+                  null,
+                ]),
+                heading: faker.helpers.arrayElement([
+                  faker.number.float(),
+                  null,
+                ]),
+                speed: faker.helpers.arrayElement([faker.number.float(), null]),
+              },
+              timestamp: mockDate.getTime() - 1000,
+            },
+            {
+              coords: {
+                latitude: faker.location.latitude(),
+                longitude: faker.location.longitude(),
+                accuracy: faker.number.float(),
+                altitude: faker.number.float(),
+                altitudeAccuracy: faker.helpers.arrayElement([
+                  faker.number.float(),
+                  null,
+                ]),
+                heading: faker.helpers.arrayElement([
+                  faker.number.float(),
+                  null,
+                ]),
+                speed: faker.helpers.arrayElement([faker.number.float(), null]),
+              },
+              timestamp: mockDate.getTime() - 1000,
+            },
+          ],
+        },
+        expectedError: {
+          fieldName: 'timestamp',
+          error: 'There can be only one location data for a timestamp',
+        },
+      },
     ])(
       'should fail validation with error "$expectedError.error" for "$expectedError.fieldName" field',
       async ({payload, expectedError}) => {
