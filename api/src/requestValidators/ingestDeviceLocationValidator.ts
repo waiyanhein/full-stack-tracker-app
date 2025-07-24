@@ -4,36 +4,44 @@ import * as z from 'zod';
 import {isNil} from 'lodash';
 
 const locationReqDtoSchema = z.object({
-  accuracy: z.number({
-    message: 'accuracy is required and must be a number',
+  coords: z.object({
+    accuracy: z.number({
+      message: 'accuracy is required and must be a number',
+    }),
+    latitude: z.number({
+      message: 'latitude is required and must be a number',
+    }),
+    longitude: z.number({
+      message: 'longitude is required and must be a number',
+    }),
+    altitude: z.number({
+      message: 'altitude is required and must be a number',
+    }),
+    altitudeAccuracy: z
+      .number({
+        message: 'altitudeAccuracy must be a number',
+      })
+      .nullable(),
+    heading: z
+      .number({
+        message: 'heading must be a number',
+      })
+      .nullable(),
+    speed: z
+      .number({
+        message: 'speed must be a number',
+      })
+      .nullable(),
   }),
-  latitude: z.number({
-    message: 'latitude is required and must be a number',
-  }),
-  longitude: z.number({
-    message: 'longitude is required and must be a number',
-  }),
-  altitude: z.number({
-    message: 'altitude is required and must be a number',
-  }),
-  altitudeAccuracy: z
+  timestamp: z
     .number({
-      message: 'altitudeAccuracy is required and must be a number',
+      message:
+        'timestamp is required and must be a positive number (milliseconds since epoch)',
     })
-    .nullable(),
-  heading: z
-    .number({
-      message: 'heading is required and must be a number',
-    })
-    .nullable(),
-  speed: z
-    .number({
-      message: 'speed is required and must be a number',
-    })
-    .nullable(),
-  clientTimestamp: z.iso.datetime({
-    message: 'clientTimestamp is required and must be a valid ISO datetime',
-  }),
+    .positive({
+      message:
+        'timestamp is required and must be a positive number (milliseconds since epoch)',
+    }),
 });
 
 const reqDtoSchema = z.object({
@@ -62,14 +70,14 @@ export class IngestDeviceLocationValidator extends RequestValidator<
       if (data.locations?.length) {
         const timestampCounterMap: Record<string, number> = {};
         for (const location of data.locations) {
-          if (isNil(timestampCounterMap[location.clientTimestamp])) {
-            timestampCounterMap[location.clientTimestamp] = 0;
+          if (isNil(timestampCounterMap[location.timestamp.toString()])) {
+            timestampCounterMap[location.timestamp.toString()] = 0;
           }
-          timestampCounterMap[location.clientTimestamp]++;
-          if (timestampCounterMap[location.clientTimestamp] > 1) {
+          timestampCounterMap[location.timestamp.toString()]++;
+          if (timestampCounterMap[location.timestamp.toString()] > 1) {
             this.failValidation([
               {
-                fieldName: 'clientTimestamp',
+                fieldName: 'timestamp',
                 errors: ['There can be only one location data for a timestamp'],
               },
             ]);

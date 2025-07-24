@@ -48,14 +48,14 @@ describe('POST /device-location', () => {
     expect(locationRecords.rows).toEqual(
       payload.locations.map(reqDto => ({
         device_id: device.id,
-        latitude: reqDto.latitude,
-        longitude: reqDto.longitude,
-        accuracy: reqDto.accuracy,
-        altitude: reqDto.altitude,
-        altitude_accuracy: reqDto.altitudeAccuracy,
-        heading: reqDto.heading,
-        speed: reqDto.speed,
-        client_timestamp: new Date(reqDto.clientTimestamp),
+        latitude: reqDto.coords.latitude,
+        longitude: reqDto.coords.longitude,
+        accuracy: reqDto.coords.accuracy,
+        altitude: reqDto.coords.altitude,
+        altitude_accuracy: reqDto.coords.altitudeAccuracy,
+        heading: reqDto.coords.heading,
+        speed: reqDto.coords.speed,
+        client_timestamp: new Date(reqDto.timestamp),
         created_at: mockDate,
       })),
     );
@@ -134,12 +134,14 @@ describe('POST /device-location', () => {
         payload: {
           locations: [
             {
-              latitude: undefined,
+              coords: {
+                latitude: undefined,
+              },
             },
           ],
         },
         expectedError: {
-          fieldName: 'locations.0.latitude',
+          fieldName: 'locations.0.coords.latitude',
           error: 'latitude is required and must be a number',
         },
       },
@@ -147,12 +149,14 @@ describe('POST /device-location', () => {
         payload: {
           locations: [
             {
-              latitude: 'invalid-value',
+              coords: {
+                latitude: 'invalid-value',
+              },
             },
           ],
         },
         expectedError: {
-          fieldName: 'locations.0.latitude',
+          fieldName: 'locations.0.coords.latitude',
           error: 'latitude is required and must be a number',
         },
       },
@@ -160,12 +164,14 @@ describe('POST /device-location', () => {
         payload: {
           locations: [
             {
-              longitude: undefined,
+              coords: {
+                longitude: undefined,
+              },
             },
           ],
         },
         expectedError: {
-          fieldName: 'locations.0.longitude',
+          fieldName: 'locations.0.coords.longitude',
           error: 'longitude is required and must be a number',
         },
       },
@@ -173,12 +179,14 @@ describe('POST /device-location', () => {
         payload: {
           locations: [
             {
-              longitude: undefined,
+              coords: {
+                longitude: undefined,
+              },
             },
           ],
         },
         expectedError: {
-          fieldName: 'locations.0.longitude',
+          fieldName: 'locations.0.coords.longitude',
           error: 'longitude is required and must be a number',
         },
       },
@@ -186,12 +194,14 @@ describe('POST /device-location', () => {
         payload: {
           locations: [
             {
-              longitude: 'invalid-value',
+              coords: {
+                longitude: 'invalid-value',
+              },
             },
           ],
         },
         expectedError: {
-          fieldName: 'locations.0.longitude',
+          fieldName: 'locations.0.coords.longitude',
           error: 'longitude is required and must be a number',
         },
       },
@@ -199,38 +209,44 @@ describe('POST /device-location', () => {
         payload: {
           locations: [
             {
-              speed: undefined,
+              coords: {
+                speed: undefined,
+              },
             },
           ],
         },
         expectedError: {
-          fieldName: 'locations.0.speed',
-          error: 'speed is required and must be a number',
+          fieldName: 'locations.0.coords.speed',
+          error: 'speed must be a number',
         },
       },
       {
         payload: {
           locations: [
             {
-              speed: 'invalid-value',
+              coords: {
+                speed: 'invalid-value',
+              },
             },
           ],
         },
         expectedError: {
-          fieldName: 'locations.0.speed',
-          error: 'speed is required and must be a number',
+          fieldName: 'locations.0.coords.speed',
+          error: 'speed must be a number',
         },
       },
       {
         payload: {
           locations: [
             {
-              altitude: undefined,
+              coords: {
+                altitude: undefined,
+              },
             },
           ],
         },
         expectedError: {
-          fieldName: 'locations.0.altitude',
+          fieldName: 'locations.0.coords.altitude',
           error: 'altitude is required and must be a number',
         },
       },
@@ -238,12 +254,14 @@ describe('POST /device-location', () => {
         payload: {
           locations: [
             {
-              altitude: 'invalid-value',
+              coords: {
+                altitude: 'invalid-value',
+              },
             },
           ],
         },
         expectedError: {
-          fieldName: 'locations.0.altitude',
+          fieldName: 'locations.0.coords.altitude',
           error: 'altitude is required and must be a number',
         },
       },
@@ -251,78 +269,102 @@ describe('POST /device-location', () => {
         payload: {
           locations: [
             {
-              altitudeAccuracy: undefined,
+              coords: {
+                altitudeAccuracy: undefined,
+              },
             },
           ],
         },
         expectedError: {
-          fieldName: 'locations.0.altitudeAccuracy',
-          error: 'altitudeAccuracy is required and must be a number',
+          fieldName: 'locations.0.coords.altitudeAccuracy',
+          error: 'altitudeAccuracy must be a number',
         },
       },
       {
         payload: {
           locations: [
             {
-              altitudeAccuracy: 'invalid-value',
+              coords: {
+                altitudeAccuracy: 'invalid-value',
+              },
             },
           ],
         },
         expectedError: {
-          fieldName: 'locations.0.altitudeAccuracy',
-          error: 'altitudeAccuracy is required and must be a number',
+          fieldName: 'locations.0.coords.altitudeAccuracy',
+          error: 'altitudeAccuracy must be a number',
         },
       },
       {
         payload: {
           locations: [
             {
-              heading: undefined,
+              coords: {
+                heading: undefined,
+              },
             },
           ],
         },
         expectedError: {
-          fieldName: 'locations.0.heading',
-          error: 'heading is required and must be a number',
+          fieldName: 'locations.0.coords.heading',
+          error: 'heading must be a number',
         },
       },
       {
         payload: {
           locations: [
             {
-              heading: 'invalid-value',
+              coords: {
+                heading: 'invalid-value',
+              },
             },
           ],
         },
         expectedError: {
-          fieldName: 'locations.0.heading',
-          error: 'heading is required and must be a number',
+          fieldName: 'locations.0.coords.heading',
+          error: 'heading must be a number',
         },
       },
       {
         payload: {
           locations: [
             {
-              clientTimestamp: undefined,
+              timestamp: undefined,
             },
           ],
         },
         expectedError: {
-          fieldName: 'locations.0.clientTimestamp',
-          error: 'clientTimestamp is required and must be a valid ISO datetime',
+          fieldName: 'locations.0.timestamp',
+          error:
+            'timestamp is required and must be a positive number (milliseconds since epoch)',
         },
       },
       {
         payload: {
           locations: [
             {
-              clientTimestamp: 12445645, // invalid value
+              timestamp: '2025-01-01T12:11:12.000Z', // must be milliseconds since epoch
             },
           ],
         },
         expectedError: {
-          fieldName: 'locations.0.clientTimestamp',
-          error: 'clientTimestamp is required and must be a valid ISO datetime',
+          fieldName: 'locations.0.timestamp',
+          error:
+            'timestamp is required and must be a positive number (milliseconds since epoch)',
+        },
+      },
+      {
+        payload: {
+          locations: [
+            {
+              timestamp: -2334434, // must be milliseconds since epoch
+            },
+          ],
+        },
+        expectedError: {
+          fieldName: 'locations.0.timestamp',
+          error:
+            'timestamp is required and must be a positive number (milliseconds since epoch)',
         },
       },
     ])(
@@ -345,17 +387,19 @@ describe('POST /device-location', () => {
   const generateLocationReqDto =
     (): IngestDeviceLocationReqDto['locations'][number] => {
       return {
-        latitude: faker.location.latitude(),
-        longitude: faker.location.longitude(),
-        accuracy: faker.number.float(),
-        altitude: faker.number.float(),
-        altitudeAccuracy: faker.helpers.arrayElement([
-          faker.number.float(),
-          null,
-        ]),
-        heading: faker.helpers.arrayElement([faker.number.float(), null]),
-        speed: faker.helpers.arrayElement([faker.number.float(), null]),
-        clientTimestamp: faker.date.recent().toISOString(),
+        coords: {
+          latitude: faker.location.latitude(),
+          longitude: faker.location.longitude(),
+          accuracy: faker.number.float(),
+          altitude: faker.number.float(),
+          altitudeAccuracy: faker.helpers.arrayElement([
+            faker.number.float(),
+            null,
+          ]),
+          heading: faker.helpers.arrayElement([faker.number.float(), null]),
+          speed: faker.helpers.arrayElement([faker.number.float(), null]),
+        },
+        timestamp: faker.date.recent().getMilliseconds(),
       };
     };
 });

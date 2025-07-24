@@ -31,17 +31,18 @@ export class DeviceLocationService {
 
     const values: unknown[] = [];
     for (const location of locations) {
+      const {coords, timestamp} = location;
       values.push(
         ...[
           deviceId,
-          location.longitude,
-          location.latitude,
-          location.accuracy,
-          location.altitude,
-          location.altitudeAccuracy,
-          location.heading,
-          location.speed,
-          new Date(location.clientTimestamp),
+          coords.longitude,
+          coords.latitude,
+          coords.accuracy,
+          coords.altitude,
+          coords.altitudeAccuracy,
+          coords.heading,
+          coords.speed,
+          new Date(timestamp),
           new Date(),
         ],
       );
