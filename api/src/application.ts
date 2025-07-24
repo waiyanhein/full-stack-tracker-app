@@ -54,6 +54,12 @@ export class Application {
       }),
     );
     this.express.post(
+      '/device/validate-session',
+      asyncRequestHandler(async (req, res) => {
+        await deviceController.validateSession(req, res);
+      }),
+    );
+    this.express.post(
       '/device-location',
       authenticate,
       asyncRequestHandler(async (req, res) => {
