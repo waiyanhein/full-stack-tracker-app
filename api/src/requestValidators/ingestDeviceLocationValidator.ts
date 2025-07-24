@@ -16,15 +16,21 @@ const locationReqDtoSchema = z.object({
   altitude: z.number({
     message: 'altitude is required and must be a number',
   }),
-  altitudeAccuracy: z.number({
-    message: 'altitudeAccuracy is required and must be a number',
-  }),
-  heading: z.number({
-    message: 'heading is required and must be a number',
-  }),
-  speed: z.number({
-    message: 'speed is required and must be a number',
-  }),
+  altitudeAccuracy: z
+    .number({
+      message: 'altitudeAccuracy is required and must be a number',
+    })
+    .nullable(),
+  heading: z
+    .number({
+      message: 'heading is required and must be a number',
+    })
+    .nullable(),
+  speed: z
+    .number({
+      message: 'speed is required and must be a number',
+    })
+    .nullable(),
   clientTimestamp: z.iso.datetime({
     message: 'clientTimestamp is required and must be a valid ISO datetime',
   }),

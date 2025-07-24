@@ -13,6 +13,7 @@ import {deviceLocationTable} from '../../../src/schemas/deviceLocationSchema';
 import Container from 'typedi';
 import {AuthService} from '../../../src/services/domain/authService';
 import * as jwt from 'jsonwebtoken';
+import {IngestDeviceLocationReqDto} from '../../../src/requestValidators/ingestDeviceLocationValidator';
 
 describe('POST /device-location', () => {
   const mockDate = new Date('2025-01-01T12:11:12.000Z');
@@ -341,16 +342,20 @@ describe('POST /device-location', () => {
     );
   });
 
-  const generateLocationReqDto = () => {
-    return {
-      latitude: faker.location.latitude(),
-      longitude: faker.location.longitude(),
-      accuracy: faker.number.float(),
-      altitude: faker.number.float(),
-      altitudeAccuracy: faker.number.float(),
-      heading: faker.number.float(),
-      speed: faker.number.float(),
-      clientTimestamp: faker.date.recent().toISOString(),
+  const generateLocationReqDto =
+    (): IngestDeviceLocationReqDto['locations'][number] => {
+      return {
+        latitude: faker.location.latitude(),
+        longitude: faker.location.longitude(),
+        accuracy: faker.number.float(),
+        altitude: faker.number.float(),
+        altitudeAccuracy: faker.helpers.arrayElement([
+          faker.number.float(),
+          null,
+        ]),
+        heading: faker.helpers.arrayElement([faker.number.float(), null]),
+        speed: faker.helpers.arrayElement([faker.number.float(), null]),
+        clientTimestamp: faker.date.recent().toISOString(),
+      };
     };
-  };
 });

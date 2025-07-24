@@ -8,9 +8,9 @@ export type GeneratableDeviceLocation = {
   longitude: number;
   accuracy: number;
   altitude: number;
-  altitudeAccuracy: number;
-  heading: number;
-  speed: number;
+  altitudeAccuracy: number | null;
+  heading: number | null;
+  speed: number | null;
   clientTimestamp: Date;
   createdAt: Date;
 };
@@ -24,9 +24,18 @@ export const generateTestDeviceLocation = (
     longitude: faker.location.longitude(),
     accuracy: faker.number.int({min: 1, max: 100}),
     altitude: faker.number.int({min: 1, max: 100}),
-    altitudeAccuracy: faker.number.int({min: 1, max: 100}),
-    heading: faker.number.int({min: 1, max: 100}),
-    speed: faker.number.int({min: 1, max: 100}),
+    altitudeAccuracy: faker.helpers.arrayElement([
+      faker.number.int({min: 1, max: 100}),
+      null,
+    ]),
+    heading: faker.helpers.arrayElement([
+      faker.number.int({min: 1, max: 100}),
+      null,
+    ]),
+    speed: faker.helpers.arrayElement([
+      faker.number.int({min: 1, max: 100}),
+      null,
+    ]),
     clientTimestamp: faker.date.recent(),
     createdAt: faker.date.recent(),
   };

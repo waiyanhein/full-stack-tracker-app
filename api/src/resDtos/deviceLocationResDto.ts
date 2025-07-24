@@ -11,8 +11,8 @@ type DeviceLocationFeature = {
     coordinates: [number, number]; // [longitude, latitude]
   };
   properties: {
-    accuracy: number | null;
-    altitude: number | null;
+    accuracy: number;
+    altitude: number;
     altitude_accuracy: number | null;
     heading: number | null;
     speed: number | null;

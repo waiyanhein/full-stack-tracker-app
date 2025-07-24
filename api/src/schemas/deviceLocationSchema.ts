@@ -8,9 +8,9 @@ export type DeviceLocationSchema = {
   longitude: number;
   accuracy: number;
   altitude: number;
-  altitude_accuracy: number;
-  heading: number;
-  speed: number;
+  altitude_accuracy: number | null;
+  heading: number | null;
+  speed: number | null;
   distance_meters: number;
   client_timestamp: Date;
   created_at: Date;
