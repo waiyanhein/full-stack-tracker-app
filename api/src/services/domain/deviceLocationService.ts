@@ -10,6 +10,24 @@ import {
 export class DeviceLocationService {
   constructor(private readonly pgService: PgService) {}
 
+  private async findDeviceTimestamps(
+    deviceId: string,
+    timestamps: number[],
+  ): Promise<{client_timestamp: Date}[]> {
+    if (!timestamps.length) {
+      return [];
+    }
+    const placeholders = timestamps.map((_, i) => `$${i + 1 + 1}`).join(', ');
+    const values = [
+      deviceId,
+      ...timestamps.map(timestamp => new Date(timestamp)),
+    ];
+    const query = `SELECT client_timestamp, device_id FROM ${deviceLocationTable} WHERE device_id = $1 AND client_timestamp IN (${placeholders})`;
+    const result = await this.pgService.getPool().query(query, values);
+
+    return result.rows;
+  }
+
   public async ingest(
     deviceId: string,
     locations: IngestDeviceLocationReqDto['locations'],
@@ -17,8 +35,30 @@ export class DeviceLocationService {
     if (!locations.length) {
       return;
     }
+
+    const deviceTimestamps = await this.findDeviceTimestamps(
+      deviceId,
+      locations.map(location => location.timestamp),
+    );
+
+    const locationsToSave: IngestDeviceLocationReqDto['locations'] = [];
+    for (const location of locations) {
+      const {timestamp} = location;
+      const existingLocation = deviceTimestamps.find(
+        existingLocation =>
+          existingLocation.client_timestamp.getTime() === timestamp,
+      );
+      if (!existingLocation) {
+        locationsToSave.push(location);
+      }
+    }
+
+    if (!locationsToSave.length) {
+      return;
+    }
+
     const numberOfFields = 10;
-    const placeholders: string[] = locations.map((_, index) => {
+    const placeholders: string[] = locationsToSave.map((_, index) => {
       const startPlaceholder = index * numberOfFields + 1;
       return `($${startPlaceholder}, ST_SetSRID(ST_MakePoint($${startPlaceholder + 1}, $${startPlaceholder + 2}), 4326)::geography, $${startPlaceholder + 3}, $${startPlaceholder + 4}, $${startPlaceholder + 5}, $${startPlaceholder + 6}, $${startPlaceholder + 7}, $${startPlaceholder + 8}, $${startPlaceholder + 9})`;
     });
@@ -30,7 +70,7 @@ export class DeviceLocationService {
         VALUES ${placeholders.join(', ')};`;
 
     const values: unknown[] = [];
-    for (const location of locations) {
+    for (const location of locationsToSave) {
       const {coords, timestamp} = location;
       values.push(
         ...[

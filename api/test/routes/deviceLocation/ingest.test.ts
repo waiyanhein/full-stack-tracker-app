@@ -14,6 +14,7 @@ import Container from 'typedi';
 import {AuthService} from '../../../src/services/domain/authService';
 import * as jwt from 'jsonwebtoken';
 import {IngestDeviceLocationReqDto} from '../../../src/requestValidators/ingestDeviceLocationValidator';
+import {createTestDeviceLocations} from '../../factories/deviceLocation';
 
 describe('POST /device-location', () => {
   const mockDate = new Date('2025-01-01T12:11:12.000Z');
@@ -59,6 +60,64 @@ describe('POST /device-location', () => {
         created_at: mockDate,
       })),
     );
+  });
+
+  /**
+   * @TODO - avoid flakiness by ensuring the the random dates/ timestamps generated are not overlapping
+   */
+  it("should not save the locations data if there's already saved record for the same timestamp", async () => {
+    const device = await createTestDevice();
+    const dupTimestamp = faker.date.recent();
+    const authToken = authService.generateAuthToken(device.id);
+    const preExistingDeviceLocations = await createTestDeviceLocations([
+      {
+        deviceId: device.id,
+        clientTimestamp: dupTimestamp,
+      },
+      {
+        deviceId: device.id,
+        clientTimestamp: faker.date.recent(),
+      },
+    ]);
+    const payload = {
+      locations: [
+        {
+          ...generateLocationReqDto(),
+          timestamp: dupTimestamp.getTime(), // this record should not be saved
+        },
+        {
+          ...generateLocationReqDto(),
+          timestamp: faker.date.recent().getTime(), // this record should be saved
+        },
+      ],
+    };
+
+    const response = await supertest(app.express)
+      .post('/device-location')
+      .set('Authorization', `Bearer ${authToken}`)
+      .send(payload);
+    expect(response.status).toBe(200);
+
+    const locationRecords = await getTestPgPool().query(
+      `SELECT device_id, client_timestamp FROM ${deviceLocationTable};`,
+    );
+    // this test only cares about the timestamp, therefore it does not explicitly check the other fields
+    expect(locationRecords.rows.length).toBe(3);
+    expect(locationRecords.rows[0].client_timestamp).toEqual(dupTimestamp);
+    expect(locationRecords.rows[0].device_id).toEqual(
+      preExistingDeviceLocations[0].deviceId,
+    );
+    expect(locationRecords.rows[1].client_timestamp).toEqual(
+      preExistingDeviceLocations[1].clientTimestamp,
+    );
+    expect(locationRecords.rows[1].device_id).toEqual(
+      preExistingDeviceLocations[1].deviceId,
+    );
+    // only one record should be saved
+    expect(locationRecords.rows[2].client_timestamp).toEqual(
+      new Date(payload.locations[1].timestamp),
+    );
+    expect(locationRecords.rows[2].device_id).toEqual(device.id);
   });
 
   it('should not allow to ingest locations data if the access token is invalid', async () => {
@@ -445,7 +504,7 @@ describe('POST /device-location', () => {
           heading: faker.helpers.arrayElement([faker.number.float(), null]),
           speed: faker.helpers.arrayElement([faker.number.float(), null]),
         },
-        timestamp: faker.date.recent().getMilliseconds(),
+        timestamp: faker.date.recent().getTime(),
       };
     };
 });
