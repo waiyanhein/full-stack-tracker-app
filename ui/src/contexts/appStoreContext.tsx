@@ -6,7 +6,7 @@ import { isNil } from "lodash";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import type { RegisterResDto } from "../resDtos/registerResDto";
 import { useGeolocated } from "react-geolocated";
-import type { GeoLocationPosition } from "../types/geolocationPosition";
+import type { GeoLocationPosition } from "../types/geoLocationPosition";
 import { toGeoLocationPositions } from "../resDtos/deviceLocationResDto";
 
 type AppStoreContextType = {
@@ -32,7 +32,7 @@ export const AppStoreContext = createContext<AppStoreContextType | null>(null);
  */
 export const AppStoreProvider = ({ children }: { children: React.ReactNode }) => {
     const lastLocationUpdatedAt = useRef<number>(0);
-    const [isRegistered, setIsRegistered] = useState(false);
+    const isRegisteredRef = useRef(false);
     const hasFetchedServerocations = useRef(false);
     const trackedClientLocationsRef = useRef<GeoLocationPosition[]>([]);
     const [initialFocusLocation, setInitialFocusLocation] = useState<GeoLocationPosition | null>(
@@ -40,7 +40,7 @@ export const AppStoreProvider = ({ children }: { children: React.ReactNode }) =>
     );
     const [serverLocations, setServerLocations] = useState<GeoLocationPosition[]>([]);
     // const [ clientLocations, setClientLocations ] = useState<GeoLocationPosition[]>([]); // first element of the client locations is the current location.
-    const { coords, isGeolocationAvailable, isGeolocationEnabled } = useGeolocated({
+    const { coords, isGeolocationAvailable, isGeolocationEnabled, timestamp } = useGeolocated({
         positionOptions: {
             enableHighAccuracy: true, // Important!
             maximumAge: 0, // Don't cache
@@ -71,6 +71,14 @@ export const AppStoreProvider = ({ children }: { children: React.ReactNode }) =>
      * be implemented here. Ingest API endpoint accept array of locations.
      */
     const handleTrackedLocationChanged = async (coords: GeolocationCoordinates) => {
+        if (!isRegisteredRef.current) {
+            return;
+        }
+
+        if (!timestamp) {
+            return;
+        }
+
         const now = Date.now();
         if (now - lastLocationUpdatedAt.current < 2000) return;
 
@@ -86,7 +94,7 @@ export const AppStoreProvider = ({ children }: { children: React.ReactNode }) =>
                 heading: coords.heading,
                 speed: coords.speed,
             },
-            timestamp: now,
+            timestamp,
         };
 
         if (isNil(initialFocusLocation)) {
@@ -113,16 +121,17 @@ export const AppStoreProvider = ({ children }: { children: React.ReactNode }) =>
         const authToken = storage.getItem(appConfig.storage.authTokenKey);
         if (isNil(authToken)) {
             const result = await registerMutation.mutateAsync();
+
             storage.setItem(appConfig.storage.authTokenKey, result.authToken);
-            setIsRegistered(true);
+            isRegisteredRef.current = true;
         } else {
             const result = await validationSessionQuery.refetch();
             if (result.data?.refreshRequired) {
                 const result = await registerMutation.mutateAsync();
                 storage.setItem(appConfig.storage.authTokenKey, result.authToken);
-                setIsRegistered(true);
+                isRegisteredRef.current = true;
             } else {
-                setIsRegistered(true);
+                isRegisteredRef.current = true;
             }
         }
     };
@@ -198,7 +207,7 @@ export const AppStoreProvider = ({ children }: { children: React.ReactNode }) =>
                 },
             }}
         >
-            {isRegistered ? children : <div>Registering...</div>}
+            {children}
         </AppStoreContext.Provider>
     );
 };

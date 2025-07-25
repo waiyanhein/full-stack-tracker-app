@@ -1,7 +1,7 @@
 import { useAppStoreContext } from "./contexts/appStoreContext";
 import { MapView } from "./MapView";
 import { useConfig } from "./micros/useConfig";
-import type { GeoLocationPosition } from "./types/geolocationPosition";
+import type { GeoLocationPosition } from "./types/geoLocationPosition";
 import { toPresentableDate } from "./utilities";
 import logo from "./assets/logo.svg";
 
@@ -22,10 +22,6 @@ export const Tracker = () => {
      */
     if (!isGeolocationEnabled && !actions.hasCurrentCoordinates()) {
         return <div>Please enable location tracking in your browser settings.</div>;
-    }
-
-    if (!actions.hasCurrentCoordinates()) {
-        return <div>Detecting your location...</div>;
     }
 
     const renderLogItem = (
@@ -58,7 +54,7 @@ export const Tracker = () => {
     return (
         <>
             <div className="tracker-header-section">
-                <img src={logo} alt="logo" className="tracker-logo" />
+                <img cy-data-id="logo" src={logo} alt="logo" className="tracker-logo" />
             </div>
             <div className="tracker-container">
                 <div className="tracker-map-container">
@@ -79,7 +75,10 @@ export const Tracker = () => {
                 </div>
                 <div className="tracker-logs-container">
                     <h3 className="section-header">Logs</h3>
-                    <p className="color-danger">This section is not covered by tests, as it was added solely to make debugging and testing easier.</p>
+                    <p className="color-danger">
+                        This section is not covered by tests, as it was added solely to make
+                        debugging and testing easier.
+                    </p>
                     <ul className="log-list">
                         {clientLocations.map((location, index) =>
                             renderLogItem(location, index, "client"),

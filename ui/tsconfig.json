@@ -1,5 +1,6 @@
 {
     "compilerOptions": {
+        "module": "ES2015", // for Cypress
         "rootDir": ".",
         "outDir": "build"
     },

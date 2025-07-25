@@ -1,0 +1,53 @@
+{
+    "type": "FeatureCollection",
+    "features": [
+        {
+            "type": "Feature",
+            "geometry": {
+                "type": "Point",
+                "coordinates": [-74.006, 40.7128]
+            },
+            "properties": {
+                "accuracy": 10,
+                "altitude": 0,
+                "altitude_accuracy": null,
+                "heading": null,
+                "speed": null,
+                "client_timestamp": "2025-01-01T11:30:00Z",
+                "distance_meters": 5
+            }
+        },
+        {
+            "type": "Feature",
+            "geometry": {
+                "type": "Point",
+                "coordinates": [-74.0059, 40.7129]
+            },
+            "properties": {
+                "accuracy": 10,
+                "altitude": 0,
+                "altitude_accuracy": null,
+                "heading": null,
+                "speed": null,
+                "client_timestamp": "2025-01-01T11:57:00Z",
+                "distance_meters": 5
+            }
+        },
+        {
+            "type": "Feature",
+            "geometry": {
+                "type": "Point",
+                "coordinates": [-74.0058, 40.713]
+            },
+            "properties": {
+                "accuracy": 10,
+                "altitude": 0,
+                "altitude_accuracy": null,
+                "heading": null,
+                "speed": null,
+                "client_timestamp": "2025-01-01T12:01:00Z",
+                "distance_meters": 5
+            }
+        }
+    ]
+}

@@ -4,7 +4,7 @@ import { useConfig } from "./useConfig";
 import type { ValidateSessionResDto } from "../resDtos/validateSessionResDto";
 import { useStorage } from "./useStorage";
 import type { DeviceLocationsResDto } from "../resDtos/deviceLocationResDto";
-import type { GeoLocationPosition } from "../types/geolocationPosition";
+import type { GeoLocationPosition } from "../types/geoLocationPosition";
 
 type ApiValidationErrorResDto = {
     error: string;

@@ -25,7 +25,7 @@ export class DeviceLocationController {
     const data = await this.ingestValidator.validate(req);
     await this.deviceLocationService.ingest(req.deviceId!, data.locations);
     return res.status(200).json({
-      message: 'Device location data ingested successfully.',
+      error: false,
     });
   }
 

@@ -1,4 +1,4 @@
-import type { GeoLocationPosition } from "../types/geolocationPosition";
+import type { GeoLocationPosition } from "../types/geoLocationPosition";
 
 // GeoJSON format.
 export interface DeviceLocationsResDto {
