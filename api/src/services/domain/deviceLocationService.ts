@@ -42,6 +42,13 @@ export class DeviceLocationService {
     );
 
     const locationsToSave: IngestDeviceLocationReqDto['locations'] = [];
+    /**
+     * @IMPORTANT
+     * - this is still not safe/ bulletproof because while there're are concurrent requests,
+     * - there's a chance that the same timestamp will be saved multiple times.
+     * - but it's prevented at the database level (unique constraint on device_id and client_timestamp).
+     * @TODO - add unit tests for that too.
+     */
     for (const location of locations) {
       const {timestamp} = location;
       const existingLocation = deviceTimestamps.find(

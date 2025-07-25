@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Tracker } from "./Tracker";
 import { ErrorBoundary } from "react-error-boundary";
 import { ApiError } from "./micros/useApi";
+import React from "react";
 
 const queryClient = new QueryClient({
     defaultOptions: {
@@ -13,7 +14,7 @@ const queryClient = new QueryClient({
             retry: 3,
             refetchOnWindowFocus: false,
             enabled: false,
-            throwOnError: true, // let the error to throw for error boundary to handle.
+            throwOnError: true,
         },
     },
 });
@@ -46,11 +47,13 @@ export const App = () => {
                 );
             }}
         >
-            <QueryClientProvider client={queryClient}>
-                <AppStoreProvider>
-                    <Tracker />
-                </AppStoreProvider>
-            </QueryClientProvider>
+            <React.Suspense fallback={<div>Loading...</div>}>
+                <QueryClientProvider client={queryClient}>
+                    <AppStoreProvider>
+                        <Tracker />
+                    </AppStoreProvider>
+                </QueryClientProvider>
+            </React.Suspense>
         </ErrorBoundary>
     );
 };

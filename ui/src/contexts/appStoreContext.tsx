@@ -5,14 +5,20 @@ import { useConfig } from "../micros/useConfig";
 import { isNil } from "lodash";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import type { RegisterResDto } from "../resDtos/registerResDto";
+import { useGeolocated } from "react-geolocated";
+import type { GeoLocationPosition } from "../types/geolocationPosition";
+import { toGeoLocationPositions } from "../resDtos/deviceLocationResDto";
 
 type AppStoreContextType = {
     state: {
-        watchIdRef: React.RefObject<number | null>;
-        currentLocation: GeolocationPosition | null;
+        serverLocations: GeoLocationPosition[];
+        clientLocations: GeoLocationPosition[];
+        initialFocusLocation: GeoLocationPosition | null;
+        isGeolocationAvailable: boolean;
+        isGeolocationEnabled: boolean;
     };
     actions: {
-        initialiseLocationTracking: () => Promise<void>;
+        hasCurrentCoordinates: () => boolean;
     };
 };
 
@@ -25,14 +31,34 @@ export const AppStoreContext = createContext<AppStoreContextType | null>(null);
  * - To KISS and given this is a small project, things are kept here together for now in one place.
  */
 export const AppStoreProvider = ({ children }: { children: React.ReactNode }) => {
-    const watchIdRef = useRef<number | null>(null);
+    const lastLocationUpdatedAt = useRef<number>(0);
     const [isRegistered, setIsRegistered] = useState(false);
-    const [currentLocation, setCurrentLocation] = useState<GeolocationPosition | null>(null);
+    const hasFetchedServerocations = useRef(false);
+    const trackedClientLocationsRef = useRef<GeoLocationPosition[]>([]);
+    const [initialFocusLocation, setInitialFocusLocation] = useState<GeoLocationPosition | null>(
+        null,
+    );
+    const [serverLocations, setServerLocations] = useState<GeoLocationPosition[]>([]);
+    // const [ clientLocations, setClientLocations ] = useState<GeoLocationPosition[]>([]); // first element of the client locations is the current location.
+    const { coords, isGeolocationAvailable, isGeolocationEnabled } = useGeolocated({
+        positionOptions: {
+            enableHighAccuracy: true, // Important!
+            maximumAge: 0, // Don't cache
+            timeout: 5000,
+        },
+        watchPosition: true,
+        suppressLocationOnMount: false,
+        watchLocationPermissionChange: true,
+        userDecisionTimeout: 10000,
+    });
     const api = useApi();
     const storage = useStorage();
     const config = useConfig();
     const registerMutation = useMutation<RegisterResDto>({
         mutationFn: () => api.device.register(),
+    });
+    const registerLocationMutation = useMutation<void, Error, GeoLocationPosition>({
+        mutationFn: (location) => api.deviceLocation.ingest(location),
     });
     const validationSessionQuery = useQuery({
         queryKey: ["validate-session"],
@@ -40,43 +66,46 @@ export const AppStoreProvider = ({ children }: { children: React.ReactNode }) =>
         staleTime: 1000 * 60 * 5, // 5 minutes
     });
 
-    const checkIfLocationAccessIsDenied = async (): Promise<boolean> => {
-        const result = await navigator.permissions.query({
-            name: "geolocation",
-        });
-        return result.state === "denied";
-    };
+    /**
+     * @notes - browser gives update every few seconds. If we do not want to update every few seconds, batching mechanism can
+     * be implemented here. Ingest API endpoint accept array of locations.
+     */
+    const handleTrackedLocationChanged = async (coords: GeolocationCoordinates) => {
+        const now = Date.now();
+        if (now - lastLocationUpdatedAt.current < 2000) return;
 
-    const initialiseLocationTracking = async () => {
-        if (!navigator.geolocation) {
-            alert(`Geolocation not supported`);
-            return;
+        lastLocationUpdatedAt.current = now;
+
+        const position: GeoLocationPosition = {
+            coords: {
+                latitude: coords.latitude,
+                longitude: coords.longitude,
+                accuracy: coords.accuracy,
+                altitude: coords.altitude ?? 0,
+                altitudeAccuracy: coords.altitudeAccuracy,
+                heading: coords.heading,
+                speed: coords.speed,
+            },
+            timestamp: now,
+        };
+
+        if (isNil(initialFocusLocation)) {
+            setInitialFocusLocation(position);
         }
 
-        const isDenied = await checkIfLocationAccessIsDenied();
-        if (isDenied) {
-            alert(
-                "You denied location access. Please enable it in your browser settings to continue.",
-            );
-            return;
+        if (!hasFetchedServerocations.current) {
+            const resDto = await api.deviceLocation.findNearestLocations({
+                latitude: position.coords.latitude,
+                longitude: position.coords.longitude,
+            });
+            if (resDto.features.length > 0) {
+                setServerLocations(toGeoLocationPositions(resDto));
+            }
+            hasFetchedServerocations.current = true;
         }
 
-        watchIdRef.current = navigator.geolocation.watchPosition(
-            (position) => {
-                console.log("position", position);
-
-                setCurrentLocation(position);
-            },
-            (error) => {
-                console.error("Geolocation error:", error);
-                // alert(`Location access denied. Please allow location access.`);
-            },
-            {
-                enableHighAccuracy: true,
-                maximumAge: 10000,
-                timeout: 10000,
-            },
-        );
+        trackedClientLocationsRef.current = [position, ...trackedClientLocationsRef.current];
+        registerLocationMutation.mutate(position);
     };
 
     const registerDevice = async () => {
@@ -102,15 +131,70 @@ export const AppStoreProvider = ({ children }: { children: React.ReactNode }) =>
         registerDevice();
     }, []);
 
+    useEffect(() => {
+        if (!isNil(coords)) {
+            handleTrackedLocationChanged(coords);
+        }
+
+        // For testing – no jogging required :)
+        // const mockCoordinates = [
+        //     {
+        //         latitude: 51.558504,
+        //         longitude: -0.223221,
+        //     },
+        //     {
+        //         latitude: 51.558104,
+        //         longitude: -0.223221,
+        //     },
+        //     {
+        //         latitude: 51.558304,
+        //         longitude: -0.223021,
+        //     },
+        //     {
+        //         latitude: 51.558304,
+        //         longitude: -0.223421,
+        //     },
+        //     {
+        //         latitude: 51.55845,
+        //         longitude: -0.22305,
+        //     },
+        //     {
+        //         latitude: 51.55815,
+        //         longitude: -0.22339,
+        //     },
+        // ];
+
+        // const timer = setInterval(() => {
+        //     const randomCoordinates =
+        //         mockCoordinates[Math.floor(Math.random() * mockCoordinates.length)];
+        //     handleTrackedLocationChanged({
+        //         latitude: randomCoordinates.latitude,
+        //         longitude: randomCoordinates.longitude,
+        //         accuracy: 10,
+        //         altitude: 0,
+        //         altitudeAccuracy: 0,
+        //         heading: 0,
+        //         speed: 0,
+        //         toJSON: () => ({}),
+        //     });
+        // }, 3000);
+        // return () => clearTimeout(timer);
+    }, [coords]);
+
     return (
         <AppStoreContext.Provider
             value={{
                 state: {
-                    watchIdRef,
-                    currentLocation,
+                    isGeolocationAvailable,
+                    isGeolocationEnabled,
+                    serverLocations,
+                    initialFocusLocation,
+                    clientLocations: trackedClientLocationsRef.current,
                 },
                 actions: {
-                    initialiseLocationTracking,
+                    hasCurrentCoordinates: () => {
+                        return trackedClientLocationsRef.current.length > 0;
+                    },
                 },
             }}
         >

@@ -1,11 +1,97 @@
-#root {
-    max-width: 1280px;
+:root {
+    --main-font: "Inter", sans-serif;
+    --primary-color: #15262c;
+    --danger-color: #ff453a;
+}
+
+#root,
+body,
+html {
     margin: 0 auto;
-    padding: 2rem;
     text-align: center;
+    height: 100vh;
+    width: 100wh;
+    font-family: var(--main-font);
+}
+
+.color-danger {
+    color: var(--danger-color);
+}
+
+.section-header {
+    font-size: 16px;
+}
+
+p {
+    font-size: 14px;
+}
+
+.tracker-header-section {
+    background-color: var(--primary-color);
+    padding: 15px;
+}
+
+.tracker-logo {
+    width: 300px;
 }
 
 .leaflet-container {
     height: 100vh;
     width: 100wh;
+}
+
+.tracker-container {
+    display: flex;
+    flex-direction: row;
+    height: 100vh;
+}
+
+/* Map container takes more space */
+.tracker-map-container {
+    flex: 3;
+    padding: 1rem;
+    background-color: #f0f0f0;
+}
+
+/* Logs container is narrower */
+.tracker-logs-container {
+    flex: 1;
+    padding: 1rem;
+    background-color: #ffffff;
+    border-left: 1px solid #ddd;
+    overflow-y: auto;
+    text-align: left;
+}
+
+.log-item {
+    list-style-type: none;
+    padding: 0px;
+    border-bottom: 1px solid #ddd;
+    padding-bottom: 10px;
+}
+
+.log-item h4 {
+    font-size: 14px;
+    font-weight: bold;
+    margin-bottom: 0px;
+}
+
+.log-item p {
+    margin-top: 5px;
+    margin-bottom: 5px;
+}
+
+.log-list {
+    padding: 0px;
+}
+
+.map-popup-content {
+
+}
+
+/* Hide logs on small screens */
+@media (max-width: 768px) {
+    .tracker-logs-container {
+        display: none;
+    }
 }

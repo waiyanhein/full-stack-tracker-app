@@ -3,6 +3,8 @@ import type { RegisterResDto } from "../resDtos/registerResDto";
 import { useConfig } from "./useConfig";
 import type { ValidateSessionResDto } from "../resDtos/validateSessionResDto";
 import { useStorage } from "./useStorage";
+import type { DeviceLocationsResDto } from "../resDtos/deviceLocationResDto";
+import type { GeoLocationPosition } from "../types/geolocationPosition";
 
 type ApiValidationErrorResDto = {
     error: string;
@@ -92,14 +94,7 @@ export const useApi = () => {
                  */
                 throw new ApiError(response.status, "Unauthorized action!");
             } else {
-                const responseData: { error?: string; message?: string } = await response.json();
-                if (responseData.error) {
-                    throw new ApiError(response.status, responseData.error);
-                } else if (responseData.message) {
-                    throw new ApiError(response.status, responseData.message);
-                } else {
-                    throw new ApiError(response.status, `Unable to communicate with the API.`);
-                }
+                throw new ApiError(response.status, `There was a problem with the API.`);
             }
         } catch (e) {
             if (e instanceof ApiError) {
@@ -131,7 +126,29 @@ export const useApi = () => {
         },
     };
 
+    const deviceLocation = {
+        ingest: async (location: GeoLocationPosition) => {
+            const authToken = storage.getItem(config.getConfig().storage.authTokenKey);
+            return makeApiRequest<void>({
+                path: "/device-location",
+                method: "POST",
+                body: { locations: [location] },
+                authToken: authToken ?? undefined,
+            });
+        },
+        findNearestLocations: async (coords: { latitude: number; longitude: number }) => {
+            const authToken = storage.getItem(config.getConfig().storage.authTokenKey);
+            const appConfig = config.getConfig();
+            return makeApiRequest<DeviceLocationsResDto>({
+                path: `/device-location?latitude=${coords.latitude}&longitude=${coords.longitude}&limit=${appConfig.nearestLocation.limit}&radiusInKm=${appConfig.nearestLocation.radiusInKm}`,
+                method: "GET",
+                authToken: authToken ?? undefined,
+            });
+        },
+    };
+
     return {
         device,
+        deviceLocation,
     };
 };

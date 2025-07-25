@@ -1,63 +1,76 @@
-import { useState, type ReactNode } from "react";
 import { Popup } from "react-leaflet";
 import { MapContainer, Marker, TileLayer } from "react-leaflet";
-
-const mockData = [
-    {
-        lat: 48.71291,
-        long: 44.52693,
-        content: (
-            <>
-                A pretty CSS3 popup. <br /> Easily customizable.
-            </>
-        ),
-    },
-    {
-        lat: 48.51291,
-        long: 44.52693,
-        content: (
-            <>
-                A pretty CSS3 popup. <br /> Easily customizable.
-            </>
-        ),
-    },
-];
+import { useAppStoreContext } from "./contexts/appStoreContext";
+import type { GeoLocationPosition } from "./types/geolocationPosition";
+import { toPresentableDate } from "./utilities";
 
 export const MapView = () => {
-    const [markers, setMarkers] = useState<{ lat: number; lng: number; content: ReactNode }[]>([]);
-    return (
-        <div>
-            <div>
-                <button
-                    onClick={() => {
-                        setMarkers(
-                            mockData.map(({ lat, long, content }) => ({
-                                lat,
-                                lng: long,
-                                content,
-                            })),
-                        );
-                    }}
+    const {
+        state: { initialFocusLocation, serverLocations, clientLocations },
+    } = useAppStoreContext();
+
+    const renderMarker = (
+        location: GeoLocationPosition,
+        index: number,
+        type: "server" | "client",
+    ) => {
+        if (type === "client" && index === 0) {
+            return (
+                <Marker
+                    key={`${location.coords.latitude}-${location.coords.longitude}`}
+                    position={{ lat: location.coords.latitude, lng: location.coords.longitude }}
                 >
-                    Add more markers
-                </button>
-            </div>
-            <MapContainer center={{ lat: 48.71291, lng: 44.52693 }} zoom={13}>
-                <TileLayer
-                    attribution='&copy; <a href="http://osm.org/copyright%22%3EOpenStreetMap</a> contributors'
-                    url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-                />
-                {/* <Marker position={{ lat: 48.71291, lng: 44.52693 }}>
-      <Popup>
-        A pretty CSS3 popup. <br /> Easily customizable.
-      </Popup>
-    </Marker> */}
-                {markers.map(({ lat, lng, content }) => (
-                    <Marker key={`${lat}-${lng}`} position={{ lat, lng }}>
-                        <Popup>{content}</Popup>
-                    </Marker>
-                ))}
-            </MapContainer>
-        </div>
+                    <Popup>
+                        <div className="map-popup-content">
+                            <h4>👤 You are here!</h4>
+                            <p>
+                                📍 {location.coords.latitude},{location.coords.longitude}
+                            </p>
+                            <p>⏰ {toPresentableDate(new Date(location.timestamp))}</p>
+                        </div>
+                    </Popup>
+                </Marker>
+            );
+        }
+
+        return (
+            <Marker
+                key={`prev-location-${index}`}
+                position={{ lat: location.coords.latitude, lng: location.coords.longitude }}
+            >
+                <Popup>
+                    <div className="map-popup-content">
+                        <h4>👤 You were here!</h4>
+                        <p>
+                            📍 {location.coords.latitude},{location.coords.longitude}
+                        </p>
+                        <p>⏰ {toPresentableDate(new Date(location.timestamp))}</p>
+                    </div>
+                </Popup>
+            </Marker>
+        );
+    };
+
+    return (
+        <>
+            {initialFocusLocation ? (
+                <MapContainer
+                    center={{
+                        lat: initialFocusLocation.coords.latitude,
+                        lng: initialFocusLocation.coords.longitude,
+                    }}
+                    zoom={19}
+                >
+                    <TileLayer
+                        attribution='&copy; <a href="http://osm.org/copyright">OpenStreetMap</a> contributors'
+                        url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+                    />
+                    {clientLocations.map((l, index) => renderMarker(l, index, "client"))}
+                    {serverLocations.map((l, index) => renderMarker(l, index, "server"))}
+                </MapContainer>
+            ) : (
+                <p>Detecting your location...</p>
+            )}
+        </>
     );
 };

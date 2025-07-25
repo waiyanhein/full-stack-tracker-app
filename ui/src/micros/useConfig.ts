@@ -3,6 +3,10 @@ export type Config = {
     storage: {
         authTokenKey: string;
     };
+    nearestLocation: {
+        limit: number;
+        radiusInKm: number;
+    };
 };
 
 /**
@@ -18,6 +22,10 @@ export const useConfig = () => {
                 apiBaseUrl: import.meta.env.VITE_API_BASE_URL,
                 storage: {
                     authTokenKey: `${appEnv}_auth_token`,
+                },
+                nearestLocation: {
+                    limit: 50,
+                    radiusInKm: 20,
                 },
             };
         }
