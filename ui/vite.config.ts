@@ -12,6 +12,6 @@ export default defineConfig({
         port: 5173,
         strictPort: true,
         host: true,
-        origin: "http://localhost:5173"
+        origin: "http://localhost:5173",
     },
 });

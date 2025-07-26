@@ -7,10 +7,11 @@
     COPY tsconfig*.json ./
     COPY vite.config.ts .
     COPY index.html .  
+    # @IMPORTANT - in the real-world, if we are deploying as part of the CI/CD pipeline, .env file should be dynamically created as part of the pipeline.
     COPY .env.production .env.production
     COPY src/ ./src/
     COPY public/ ./public/
-    
+
     RUN npm install
     RUN npm run build  # runs "vite build"
 

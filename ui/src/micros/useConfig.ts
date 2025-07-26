@@ -1,4 +1,5 @@
 export type Config = {
+    appEnv: string;
     apiBaseUrl: string;
     storage: {
         authTokenKey: string;
@@ -19,6 +20,7 @@ export const useConfig = () => {
         if (!config) {
             const appEnv = import.meta.env.VITE_APP_ENV;
             config = {
+                appEnv: appEnv,
                 apiBaseUrl: import.meta.env.VITE_API_BASE_URL,
                 storage: {
                     authTokenKey: `${appEnv}_auth_token`,

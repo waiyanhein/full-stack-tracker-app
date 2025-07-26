@@ -1,12 +1,75 @@
-version: '3.9'
 
+version: '3.8'
 services:
   ui:
+    container_name: prod_ui
     build:
       context: ./ui
       dockerfile: Dockerfile
-    # image: track24-ui-prod
     ports:
       - "3001:3001"
+    networks:
+      - prod-app-network
+
+  api:
+    container_name: prod_api
+    build:
+      context: ./api
+      dockerfile: Dockerfile
+    image: track24-api:latest
+    ports:
+      - "3000:3000"
+    restart: always
     environment:
-      - NODE_ENV=production
+      # @IMPORTANT - in the real-word, the sensitive env variables would not be set here.
+      NODE_ENV: production
+      DATABASE_URL: postgres://root:password@db:5432/root?sslmode=disable
+      AUTH_TOKEN_PRIVATE_KEY: production-fake-jwt-token-private-key
+      AUTH_TOKEN_EXPIRES_IN: 2592000
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - prod-app-network
+  
+  db:
+    container_name: prod_db
+    # image: postgis/postgis:17-3.5 - commented because this version throws an error on Apple Silicon M3.
+    image: postgis/postgis:15-3.3
+    platform: linux/amd64 # This is added to get rid of the warning appearing on Apple Silicon M3.
+    restart: always
+    shm_size: 128mb
+    ports:
+      - 5432:5432
+    environment:
+      POSTGRES_USER: root
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: root
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready", "-d", "root"]
+      interval: 30s
+      timeout: 60s
+      retries: 5
+      start_period: 30s
+    networks:
+      - prod-app-network
+
+  dbmate:
+    container_name: prod_dbmate
+    image: amacneil/dbmate
+    command: -u postgres://root:password@db:5432/root?sslmode=disable -d /opt/migrations --migrations-table schema_migrations --wait migrate
+    environment:
+      # @IMPORTANT - in the real-world, the sensitive env variables would not be set here.
+      # For example, if we are deploying the app to ECS fargate, they can be in SSM parameter store.
+      DATABASE_URL: postgres://root:password@db:5432/root?sslmode=disable
+    volumes:
+      - ./migrations:/opt/migrations/
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - prod-app-network
+
+networks:
+  prod-app-network:
+    driver: bridge

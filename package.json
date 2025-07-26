@@ -5,10 +5,20 @@
   "author": "Waiyan Hein",
   "type": "commonjs",
   "scripts": {
-    "docker-up:prod": "docker-compose -f docker-compose.yaml -f docker-compose.prod.yaml up -d --build",
-    "docker-down:prod": "docker-compose -f docker-compose.yaml -f docker-compose.prod.yaml down",
-    "dbmate:up": "docker-compose up -d",
-    "dbmate:migrate": "docker-compose run --rm dbmate -d /opt/migrations migrate",
-    "dbmate:down": "docker-compose run --rm dbmate -d /opt/migrations down"
+    "docker-up:prod": "docker-compose -f docker-compose.prod.yaml up -d --build",
+    "docker-down:prod": "docker-compose -f docker-compose.prod.yaml down",
+    "docker-up:local": "docker-compose up -d --build",
+    "docker-down:local": "docker-compose down",
+    "docker-up:test": "docker-compose -f docker-compose.test.yaml up -d --build",
+    "docker-down:test": "docker-compose -f docker-compose.test.yaml down",
+    "db-up:prod": "docker-compose -f docker-compose.prod.yaml up -d",
+    "db-migrate:prod": "docker-compose -f docker-compose.prod.yaml run --rm dbmate -d /opt/migrations migrate",
+    "db-down:prod": "docker-compose -f docker-compose.prod.yaml run --rm dbmate -d /opt/migrations down",
+    "db-up:local": "docker-compose up -d",
+    "db-migrate:local": "docker-compose run --rm dbmate -d /opt/migrations migrate",
+    "db-down:local": "docker-compose run --rm dbmate -d /opt/migrations down",
+    "db-up:test": "docker-compose -f docker-compose.test.yaml up -d",
+    "db-migrate:test": "docker-compose -f docker-compose.test.yaml run --rm dbmate -d /opt/migrations migrate",
+    "db-down:test": "docker-compose -f docker-compose.test.yaml run --rm dbmate -d /opt/migrations down"
   }
 }

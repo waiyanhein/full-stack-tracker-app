@@ -17,9 +17,7 @@
         "build": "tsc -b && vite build",
         "preview": "vite preview",
         "cy:open": "npx cypress open",
-        "cy:run": "npx cypress run",
-        "docker:build": "docker build -t track24-ui-prod -f Dockerfile .",
-        "docker:run": "docker run -p 3001:3001 track24-ui-prod"
+        "cy:run": "npx cypress run"
     },
     "dependencies": {
         "@tanstack/react-query": "^5.83.0",

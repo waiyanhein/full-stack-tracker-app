@@ -68,6 +68,9 @@ export const Tracker = () => {
                             {appConfig.nearestLocation.limit} most recent ones are displayed when
                             the map is first opened.
                         </p>
+                        <p className="color-danger">
+                            You current environment is {config.getConfig().appEnv}
+                        </p>
                     </div>
                     <div>
                         <MapView />

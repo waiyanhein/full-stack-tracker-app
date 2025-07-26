@@ -1,0 +1,41 @@
+version: '3.9'
+services:
+  db:
+    container_name: db
+    # image: postgis/postgis:17-3.5 - commented because this version throws an error on Apple Silicon M3.
+    image: postgis/postgis:15-3.3
+    platform: linux/amd64 # This is added to get rid of the warning appearing on Apple Silicon M3.
+    restart: always
+    shm_size: 128mb
+    ports:
+      - 5432:5432
+    environment:
+      POSTGRES_USER: root
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: root
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready", "-d", "root"]
+      interval: 30s
+      timeout: 60s
+      retries: 5
+      start_period: 30s
+    networks:
+      - test-app-network
+
+  dbmate:
+    container_name: dbmate
+    image: amacneil/dbmate
+    command: -u postgres://root:password@db:5432/root?sslmode=disable -d /opt/migrations --migrations-table schema_migrations --wait migrate
+    environment:
+      DATABASE_URL: postgres://root:password@db:5432/root?sslmode=disable
+    volumes:
+      - ./migrations:/opt/migrations/
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - test-app-network
+
+networks:
+  test-app-network:
+    driver: bridge
