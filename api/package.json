@@ -18,7 +18,9 @@
     "fix": "gts fix",
     "prepare": "npm run compile",
     "pretest": "npm run compile",
-    "posttest": "npm run lint"
+    "posttest": "npm run lint",
+    "build": "rm -rf dist tsconfig.tsbuildinfo && tsc -p tsconfig.json",
+    "start": "NODE_ENV=production node dist/server.js"
   },
   "devDependencies": {
     "@faker-js/faker": "^9.9.0",
