@@ -5,6 +5,8 @@
   "author": "Waiyan Hein",
   "type": "commonjs",
   "scripts": {
+    "docker-up:prod": "docker-compose -f docker-compose.yaml -f docker-compose.prod.yaml up -d --build",
+    "docker-down:prod": "docker-compose -f docker-compose.yaml -f docker-compose.prod.yaml down",
     "dbmate:up": "docker-compose up -d",
     "dbmate:migrate": "docker-compose run --rm dbmate -d /opt/migrations migrate",
     "dbmate:down": "docker-compose run --rm dbmate -d /opt/migrations down"

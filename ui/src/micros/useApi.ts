@@ -99,10 +99,9 @@ export const useApi = () => {
         } catch (e) {
             if (e instanceof ApiError) {
                 throw e;
+            } else if (e instanceof Error) {
+                throw new Error(e.message);
             } else {
-                /**
-                 * @todo - maybe let the error boundary handle this.
-                 */
                 throw new Error(`Something went wrong!`);
             }
         }

@@ -4,6 +4,15 @@ import emptyDeviceLocationsResDto from "../fixtures/emptyDeviceLocationsResDto.j
 import deviceLocationsResDto from "../fixtures/deviceLocationsResDto.json";
 import { generateTestGeoLocationPosition, mockPeriodicGeoLocationTracking } from "../support/mocks";
 
+/**
+ * @todo
+ * - add more tests especially to cover unhappy paths and more edge cases such as:
+ * - location permission is denied
+ * - if device is already registered, it should not register again.
+ * - if the device is not registered, it should register (this is already covered implicitly at least)
+ * - if the token is no longer valid or expired.
+ * - etc.
+ */
 describe("Location Tracker", () => {
     it("should render current location marker in the map once the device's current location is detected", () => {
         cy.intercept("POST", "**/device-location", {
