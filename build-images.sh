@@ -1,6 +1,6 @@
 #!/bin/bash
 
-set -e
+set -eu  # Fail on unset variables and any error
 
 # 🔍 Check if Minikube is running
 if ! minikube status | grep -q "host: Running"; then
@@ -9,19 +9,39 @@ if ! minikube status | grep -q "host: Running"; then
   exit 1
 fi
 
-cd api/
-
-# 🧩 Config
-API_IMAGE_PREFIX="location-tracker-api"
-# 👤 Prompt for version input
+# 👤 Prompt for image version
 read -p "Enter image version (e.g. v1, v2, local): " VERSION
 VERSION=${VERSION:-local}  # Default to "local" if user presses Enter
 
-IMAGE_NAME="${API_IMAGE_PREFIX}:${VERSION}"
-echo "📦 Building Docker image: $IMAGE_NAME"
-docker build -t "$IMAGE_NAME" .
+echo ""
+echo "🚀 Using version: $VERSION"
+echo "============================"
 
-echo "📦 Loading image into Minikube..."
-minikube image load "$IMAGE_NAME"
+# =============================
+# 📦 Build & load API image
+# =============================
+API_IMAGE_NAME="location-tracker-api:${VERSION}"
 
-cd ../
+echo ""
+echo "📁 Building API image: $API_IMAGE_NAME"
+cd api/
+docker build -t "$API_IMAGE_NAME" .
+echo "🐳 Loading API image into Minikube..."
+minikube image load "$API_IMAGE_NAME"
+cd ..
+
+# =============================
+# 📦 Build & load Migrations image
+# =============================
+MIGRATIONS_IMAGE_NAME="location-tracker-migrations:${VERSION}"
+
+echo ""
+echo "📁 Building Migrations image: $MIGRATIONS_IMAGE_NAME"
+cd migrations/
+docker build -t "$MIGRATIONS_IMAGE_NAME" .
+echo "🐳 Loading Migrations image into Minikube..."
+minikube image load "$MIGRATIONS_IMAGE_NAME"
+cd ..
+
+echo ""
+echo "✅ All images built and loaded into Minikube successfully!"

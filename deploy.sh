@@ -19,4 +19,9 @@ kustomize build kustomize/overlay/local/ | envsubst | kubectl apply -f -
 
 kubectl rollout restart deployment location-tracker
 
+echo "📂 Running Dbmate migration job..."
+# Delete previous job if exists (Kubernetes won't re-run completed jobs by default)
+kubectl delete job run-dbmate-migrations --ignore-not-found
+kubectl apply -f kustomize/base/dbmate-job.yaml
+
 echo "✅ Changed applied to Kubernetes"
