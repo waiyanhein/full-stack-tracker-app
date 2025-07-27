@@ -1,2 +1,20 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
+resources:
+  - ../../base
+
+patches:
+  - path: patch-api-service.yaml
+    target:
+      kind: Service
+      name: location-tracker
+
+configMapGenerator:
+  - name: api-config
+    behavior: replace
+    literals:
+      # @IMPORTANT - I would not even commit these into git if I am working for a actual project.
+      - NODE_ENV=production
+      - DATABASE_URL=postgres://root:password@postgres:5432/root?sslmode=disable
+      - AUTH_TOKEN_PRIVATE_KEY=production-fake-jwt-token-private-key
+      - AUTH_TOKEN_EXPIRES_IN=2592000

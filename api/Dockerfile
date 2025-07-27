@@ -28,5 +28,6 @@
     
     EXPOSE 3000
     
+    # @TODO - use PM2 to run the server in production.
     CMD ["node", "dist/server.js"]
     
