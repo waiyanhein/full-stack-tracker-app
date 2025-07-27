@@ -1,0 +1,22 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: run-dbmate-migrations
+spec:
+  backoffLimit: 2
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: dbmate
+          image: location-tracker-migrations:v1  # ← Your custom image
+          command:
+            - sh
+            - -c
+            - dbmate --wait up  # assumes /opt/migrations is bundled in image
+          env:
+            - name: DATABASE_URL
+              valueFrom:
+                configMapKeyRef:
+                  key: DATABASE_URL
+                  name: api-config
