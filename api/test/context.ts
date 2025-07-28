@@ -1,10 +1,10 @@
 import {Application} from '../src/application';
 import {initApp} from '../src/init';
-import Container from 'typedi';
-import {PgService} from '../src/services/core/pgService';
 import {deviceTable} from '../src/schemas/deviceSchema';
 import timekeeper from 'timekeeper';
 import supertest from 'supertest';
+import Container from 'typedi';
+import {PgService} from '../src/services/core/pgService';
 
 let app: Application | null = null;
 
@@ -17,8 +17,8 @@ export const initTestApp = async () => {
 };
 
 export const withDatabase = () => {
-  const pgService = Container.get(PgService);
   beforeAll(async () => {
+    const pgService = Container.get(PgService);
     await pgService.connect();
   });
 
@@ -26,21 +26,15 @@ export const withDatabase = () => {
     /**
      * @todo - research into a better or cleaner way to purge the database after each test.
      */
-    await pgService
-      .getPool()
-      .query(`TRUNCATE TABLE ${deviceTable} RESTART IDENTITY CASCADE;`);
+    await getTestPgPool().query(
+      `TRUNCATE TABLE ${deviceTable} RESTART IDENTITY CASCADE;`,
+    );
   });
 };
 
 export const getTestPgPool = () => {
-  const pool = Container.get(PgService).getPool();
-  if (!pool) {
-    throw new Error(
-      'Test pg pool not initialised. Use withDatabase() hook to initialise the pool.',
-    );
-  }
-
-  return pool;
+  const pgService = Container.get(PgService);
+  return pgService.getPool();
 };
 
 export const withMockDateAll = (mockDate: Date) => {
