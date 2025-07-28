@@ -17,13 +17,22 @@ spec:
           image: postgis/postgis:15-3.3
           ports:
             - containerPort: 5432
+          # this is fine for local testing.
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 200m
+              memory: 256Mi
+          # suggested resources for dev/ light testing.
           # resources:
           #   requests:
-          #     cpu: 100m
-          #     memory: 128Mi
+          #     cpu: 250m
+          #     memory: 512Mi
           #   limits:
-          #     cpu: 200m
-          #     memory: 256Mi
+          #     cpu: 500m
+          #     memory: 1Gi
           env:
             - name: POSTGRES_USER
               value: "${DB_USER}"
