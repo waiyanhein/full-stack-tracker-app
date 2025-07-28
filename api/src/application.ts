@@ -73,6 +73,17 @@ export class Application {
         await deviceLocationController.findNearestLocations(req, res);
       }),
     );
+    /**
+     * @note - just added this for testing purposes.
+     * This should not be considered as part of the application.
+     */
+    this.express.get('/config', async (req, res) => {
+      return res.json({
+        databaseUrl: process.env.DATABASE_URL,
+        authTokenPrivateKey: process.env.AUTH_TOKEN_PRIVATE_KEY,
+        authTokenExpiresIn: process.env.AUTH_TOKEN_EXPIRES_IN,
+      });
+    });
   }
 
   public start() {

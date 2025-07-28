@@ -1,3 +1,14 @@
+import { isNil } from "lodash";
+
+/**
+ * @todo - move this to a global.d.ts file as this is a declaration file.
+ */
+declare global {
+    interface Window {
+        env: Record<string, string | undefined>;
+    }
+}
+
 export type Config = {
     appEnv: string;
     apiBaseUrl: string;
@@ -15,13 +26,22 @@ export type Config = {
  */
 let config: Config | undefined;
 
+const getEnvVariable = (name: string): string => {
+    let value = window.env?.[name];
+    if (isNil(value)) {
+        value = import.meta.env[name];
+    }
+
+    return value ?? "";
+}
+
 export const useConfig = () => {
     const getConfig = (): Config => {
         if (!config) {
-            const appEnv = import.meta.env.VITE_APP_ENV;
+            const appEnv = getEnvVariable("VITE_APP_ENV");
             config = {
                 appEnv: appEnv,
-                apiBaseUrl: import.meta.env.VITE_API_BASE_URL,
+                apiBaseUrl: getEnvVariable("VITE_API_BASE_URL"),
                 storage: {
                     authTokenKey: `${appEnv}_auth_token`,
                 },

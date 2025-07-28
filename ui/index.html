@@ -6,6 +6,11 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <title>Vite + React + TS</title>
     </head>
+    <script src="/env-config.js"></script>
+    <script>
+        // This value is set at runtime, from the ConfigMap!
+        window.VITE_API_BASE_URL = window.env?.VITE_API_BASE_URL;
+    </script>
     <body>
         <div id="root"></div>
         <script type="module" src="/src/main.tsx"></script>

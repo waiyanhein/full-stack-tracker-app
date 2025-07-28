@@ -1,2 +1,3 @@
 FROM amacneil/dbmate
-COPY . /opt/migrations
+COPY ./ /app/db/migrations
+WORKDIR /app

@@ -2,8 +2,9 @@
     "compilerOptions": {
         "module": "ES2015", // for Cypress
         "rootDir": ".",
-        "outDir": "build"
+        "outDir": "build",
+        "typeRoots": ["./node_modules/@types", "./types"]
     },
     "files": [],
-    "references": [{ "path": "./tsconfig.app.json" }, { "path": "./tsconfig.node.json" }]
+    "references": [{ "path": "./tsconfig.app.json" }, { "path": "./tsconfig.node.json" }],
 }

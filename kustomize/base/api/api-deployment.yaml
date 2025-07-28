@@ -1,0 +1,48 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: location-tracker-api
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: location-tracker-api
+  template:
+    metadata:
+      labels:
+        app: location-tracker-api
+    spec:
+      containers:
+        - name: location-tracker-api
+          image: location-tracker-api:${IMAGE_VERSION}
+          imagePullPolicy: IfNotPresent # tell Minikube to use the local image if it exists.
+          ports:
+            - containerPort: 3000
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 200m
+              memory: 256Mi
+          env:
+            - name: NODE_ENV
+              valueFrom:
+                configMapKeyRef:
+                  name: api-config
+                  key: NODE_ENV
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: database-url
+                  key: DATABASE_URL
+            - name: AUTH_TOKEN_PRIVATE_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: auth-token-private-key
+                  key: AUTH_TOKEN_PRIVATE_KEY
+            - name: AUTH_TOKEN_EXPIRES_IN
+              valueFrom:
+                secretKeyRef:
+                  name: auth-token-expires-in
+                  key: AUTH_TOKEN_EXPIRES_IN

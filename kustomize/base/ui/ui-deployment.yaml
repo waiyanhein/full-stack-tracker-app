@@ -1,0 +1,23 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: location-tracker-ui
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: location-tracker-ui
+  template:
+    metadata:
+      labels:
+        app: location-tracker-ui
+    spec:
+      containers:
+        - name: location-tracker-ui
+          image: location-tracker-ui:${IMAGE_VERSION}
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 3001
+          envFrom:
+            - configMapRef:
+                name: ui-config

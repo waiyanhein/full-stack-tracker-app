@@ -9,7 +9,7 @@ spec:
       restartPolicy: Never
       containers:
         - name: dbmate
-          image: location-tracker-migrations:v1  # ← Your custom image
+          image: location-tracker-migrations:${IMAGE_VERSION}
           command:
             - sh
             - -c
@@ -17,6 +17,6 @@ spec:
           env:
             - name: DATABASE_URL
               valueFrom:
-                configMapKeyRef:
+                secretKeyRef:
                   key: DATABASE_URL
-                  name: api-config
+                  name: database-url
