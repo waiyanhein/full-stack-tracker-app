@@ -3,7 +3,7 @@ kind: Deployment
 metadata:
   name: location-tracker-api
 spec:
-  replicas: 2
+  # replicas: 2 - let the HPA handle the scaling.
   selector:
     matchLabels:
       app: location-tracker-api
