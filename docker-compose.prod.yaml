@@ -20,6 +20,7 @@ services:
     restart: always
     environment:
       # @IMPORTANT - in the real-word, the sensitive env variables would not be set here.
+      # For example, if we are deploying the app to ECS fargate, they can be in SSM parameter store.
       NODE_ENV: production
       DATABASE_URL: postgres://root:password@db:5432/root?sslmode=disable
       AUTH_TOKEN_PRIVATE_KEY: production-fake-jwt-token-private-key
@@ -40,6 +41,8 @@ services:
     ports:
       - 5432:5432
     environment:
+      # @IMPORTANT - in the real-world, the sensitive env variables would not be set here.
+      # For example, if we are deploying the app to ECS fargate, they can be in SSM parameter store.
       POSTGRES_USER: root
       POSTGRES_PASSWORD: password
       POSTGRES_DB: root

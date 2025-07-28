@@ -9,7 +9,7 @@
     COPY index.html .  
     # @IMPORTANT - in the real-world, if we are deploying as part of the CI/CD pipeline, .env file should be dynamically created as part of the pipeline.
     # This is not even needed for K8 actually.
-    # This is just for docker-compose.prod.yaml (just an easier way to run an application for the purpose of this assignment)
+    # This is just for docker-compose.prod.yaml (just an easier way to run an application for the purpose of this test in case if there's any issue running on K8)
     COPY .env.production .env.production
     COPY src/ ./src/
     COPY public/ ./public/
