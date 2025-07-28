@@ -2,16 +2,27 @@
 
 set -eu  # Fail on unset variables and any error
 
-# 🔍 Check if Minikube is running
-if ! minikube status | grep -q "host: Running"; then
-  echo "❌ Minikube is not running. Please start it first:"
-  echo "   minikube start --driver=docker"
+# Parse --version flag
+VERSION=""
+for arg in "$@"; do
+  case $arg in
+    --version=*)
+      VERSION="${arg#*=}"
+      shift
+      ;;
+    *)
+      echo "❌ Unknown option: $arg"
+      echo "Usage: $0 --version=VERSION"
+      exit 1
+      ;;
+  esac
+done
+
+# Check if version is set and not empty
+if [ -z "$VERSION" ]; then
+  echo "❌ Error: --version flag is required (e.g. --version=v1)"
   exit 1
 fi
-
-# 👤 Prompt for image version
-read -p "Enter image version (e.g. v1, v2, local): " VERSION
-VERSION=${VERSION:-local}  # Default to "local" if user presses Enter
 
 echo ""
 echo "🚀 Using version: $VERSION"

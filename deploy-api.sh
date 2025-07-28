@@ -1,14 +1,27 @@
 #!/bin/bash
 
 # Fail on error
-set -e
+set -eu  # Fail on unset variables and any error
 
-# 👤 Prompt for image version (required)
-read -p "Enter image version to deploy: " IMAGE_VERSION
+# Parse --version flag
+IMAGE_VERSION=""
+for arg in "$@"; do
+  case $arg in
+    --version=*)
+      IMAGE_VERSION="${arg#*=}"
+      shift
+      ;;
+    *)
+      echo "❌ Unknown option: $arg"
+      echo "Usage: $0 --version=IMAGE_VERSION"
+      exit 1
+      ;;
+  esac
+done
 
-# 🚫 Error if empty
-if [[ -z "$IMAGE_VERSION" ]]; then
-  echo "❌ Image version is required. Aborting."
+# Check if version is set and not empty
+if [ -z "$IMAGE_VERSION" ]; then
+  echo "❌ Error: --version flag is required (e.g. --version=v1)"
   exit 1
 fi
 
