@@ -121,6 +121,8 @@ The team want to deploy both applications to a Kubernetes cluster. The services 
 ```bash
 kubectl apply -k kustomize/overlays/local
 ```
+### It looks like the folder named overlays does not exist.
+Please use the scripts deploy-api.sh and deploy-ui.sh to deploy the applications.
 
 ### Task
 
