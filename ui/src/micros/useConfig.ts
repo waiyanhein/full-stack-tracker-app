@@ -26,22 +26,38 @@ export type Config = {
  */
 let config: Config | undefined;
 
-const getEnvVariable = (name: string): string => {
+/**
+ * @todo - this area needs improvement. There must be a better way to handle this.
+ * At least the mess is contained in this layer if it's a mess.
+ */
+const getEnvVariable = (name: string, envSource: "window" | "import.meta.env"): string => {
     let value = window.env?.[name];
-    if (isNil(value)) {
+    if (envSource === "import.meta.env") {
         value = import.meta.env[name];
+    } else {
+        value = window.env?.[name];
     }
 
     return value ?? "";
 }
 
+const getEnvSource = (): "window" | "import.meta.env" => {
+    let value = window.env?.["ENV_VAR_SOURCE"];
+    if (isNil(value)) {
+        value = import.meta.env["ENV_VAR_SOURCE"];
+    }
+
+    return value === "window" ? "window": "import.meta.env";
+}
+
 export const useConfig = () => {
     const getConfig = (): Config => {
         if (!config) {
-            const appEnv = getEnvVariable("VITE_APP_ENV");
+            const envSource = getEnvSource();
+            const appEnv = getEnvVariable("VITE_APP_ENV", envSource);
             config = {
                 appEnv: appEnv,
-                apiBaseUrl: getEnvVariable("VITE_API_BASE_URL"),
+                apiBaseUrl: getEnvVariable("VITE_API_BASE_URL", envSource),
                 storage: {
                     authTokenKey: `${appEnv}_auth_token`,
                 },

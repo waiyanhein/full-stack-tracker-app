@@ -5,3 +5,4 @@ metadata:
 data:
   VITE_API_BASE_URL: "${VITE_API_BASE_URL}"
   VITE_APP_ENV: "${VITE_APP_ENV}"
+  ENV_VAR_SOURCE: "window"
