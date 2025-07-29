@@ -2,7 +2,7 @@ export const useFormatter = () => {
     const toPresentableDate = (datetime: Date | string) => {
         const date = typeof datetime === "string" ? new Date(datetime) : datetime;
 
-        return date.toLocaleString(undefined, {
+        return date.toLocaleString("en-GB", {
             year: "numeric",
             month: "long",
             day: "numeric",
