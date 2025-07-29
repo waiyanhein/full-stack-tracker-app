@@ -53,4 +53,17 @@ export class AuthService {
       return null;
     }
   }
+
+  public decodeAuthToken(token: string): jwt.JwtPayload | null {
+    try {
+      const payload = jwt.decode(token);
+      if (typeof payload === 'string') {
+        return null;
+      }
+
+      return payload;
+    } catch (e) {
+      return null;
+    }
+  }
 }

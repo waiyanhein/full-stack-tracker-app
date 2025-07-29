@@ -60,6 +60,12 @@ export class Application {
       }),
     );
     this.express.post(
+      '/device/refresh-session',
+      asyncRequestHandler(async (req, res) => {
+        await deviceController.refreshSession(req, res);
+      }),
+    );
+    this.express.post(
       '/device-location',
       authenticate,
       asyncRequestHandler(async (req, res) => {

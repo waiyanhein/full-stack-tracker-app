@@ -70,4 +70,35 @@ export class DeviceController {
       })
       .status(200);
   }
+
+  /**
+   * @notes
+   * - error messages should be more generic in the real-world for security reasons.
+   * - The current messages are more specific to support testing purposes.
+   */
+  public async refreshSession(req: Request, res: Response) {
+    /**
+     * @TODO - move the validation logic into the validation layer.
+     */
+    const expiredAuthToken = this.authService.extractAuthToken(req);
+    if (!expiredAuthToken) {
+      return res.status(401).json({
+        error: 'Auth token is required.',
+      });
+    }
+    const payload = this.authService.decodeAuthToken(expiredAuthToken);
+    if (!payload) {
+      return res.status(401).json({
+        error: 'Session is invalid.',
+      });
+    }
+    const device = await this.deviceService.findOneById(payload.deviceId);
+    if (isNil(device)) {
+      return res.status(401).json({
+        error: 'Invalid device.',
+      });
+    }
+    const freshAuthToken = this.authService.generateAuthToken(device.id);
+    return res.json({authToken: freshAuthToken}).status(200);
+  }
 }
