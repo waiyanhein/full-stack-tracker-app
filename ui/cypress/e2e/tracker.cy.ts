@@ -196,7 +196,7 @@ describe("Location Tracker", () => {
         });
     });
 
-    it(`should save the each new tracked location on the server`, () => {
+    it(`should save each new tracked location on the server`, () => {
         cy.intercept("POST", "**/device-location", {
             statusCode: 200,
             body: {
