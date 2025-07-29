@@ -20,6 +20,11 @@
     "db-up:test": "docker-compose -f docker-compose.test.yaml up -d",
     "db-migrate:test": "docker-compose -f docker-compose.test.yaml run --rm dbmate -d /opt/migrations migrate",
     "db-down:test": "docker-compose -f docker-compose.test.yaml run --rm dbmate -d /opt/migrations down",
-    "k:tunnel": "minikube tunnel"
+    "k:tunnel": "minikube tunnel",
+    "test:api": "npm run test --prefix api",
+    "dev:ui": "npm run dev --prefix ui",
+    "cypress-dev:ui": "npm run start:cypress --prefix ui",
+    "cy:open": "npm run cy:open --prefix ui",
+    "cy:run": "npm run cy:run --prefix ui"
   }
 }
