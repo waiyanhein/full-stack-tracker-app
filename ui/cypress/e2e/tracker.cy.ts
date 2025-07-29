@@ -59,18 +59,6 @@ describe("Location Tracker", () => {
         cy.get(`.leaflet-marker-icon.client-current-location-marker`).click({
             force: true,
         });
-        // cy.get('[data-cy-id="current-location-marker-popup"]', { timeout: 10000 })
-        //     .then($el => {
-        //         const content = $el.text();
-        //         cy.log(`Popup content: ${content}`);
-        //         console.log('Popup content:', content);
-        //     });
-        cy.get('[data-cy-id="current-location-marker-popup"]', { timeout: 10000 })
-            .should("be.visible")
-            .invoke("text")
-            .then((text) => {
-                cy.task("log", `Popup content: ${text}`);
-            });
 
         cy.get('[data-cy-id="current-location-marker-popup"]', { timeout: 10000 })
             .should("be.visible")
