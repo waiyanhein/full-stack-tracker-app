@@ -21,7 +21,7 @@ jobs:
 
       - name: Install dependencies (API)
         working-directory: api
-        run: npm install
+        run: npm ci
 
       - name: Check build and syntax errors (API)
         working-directory: api
@@ -53,3 +53,20 @@ jobs:
       - name: Stop the containers
         if: always()
         run: npm run docker-down:test
+
+      - name: Install dependencies (UI)
+        working-directory: ui
+        run: npm ci
+
+      - name: Install wait-on
+        run: npm install -g wait-on
+
+      - name: Start UI in background
+        working-directory: ui
+        run: |
+          npm run dev &
+          wait-on http://localhost:5173
+
+      - name: Run UI tests
+        working-directory: ui
+        run: npm run cy:run
