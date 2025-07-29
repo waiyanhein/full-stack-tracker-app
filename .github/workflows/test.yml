@@ -70,7 +70,7 @@ jobs:
       - name: Start UI in background
         working-directory: ui
         run: |
-          npm run dev &
+          npm run start:cypress &
           wait-on http://localhost:5173
 
       - name: Run UI tests
