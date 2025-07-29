@@ -2,12 +2,13 @@ import { useAppStoreContext } from "./contexts/appStoreContext";
 import { MapView } from "./MapView";
 import { useConfig } from "./micros/useConfig";
 import type { GeoLocationPosition } from "./types/geoLocationPosition";
-import { toPresentableDate } from "./utilities";
 import logo from "./assets/logo.svg";
+import { useFormatter } from "./micros/useFormatter";
 
 export const Tracker = () => {
     const config = useConfig();
     const appConfig = config.getConfig();
+    const { toPresentableDate } = useFormatter();
     const {
         state: { isGeolocationAvailable, isGeolocationEnabled, serverLocations, clientLocations },
         actions,

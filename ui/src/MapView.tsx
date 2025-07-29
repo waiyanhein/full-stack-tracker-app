@@ -2,8 +2,8 @@ import { Popup } from "react-leaflet";
 import { MapContainer, Marker, TileLayer } from "react-leaflet";
 import { useAppStoreContext } from "./contexts/appStoreContext";
 import type { GeoLocationPosition } from "./types/geoLocationPosition";
-import { toPresentableDate } from "./utilities";
 import L from "leaflet";
+import { useFormatter } from "./micros/useFormatter";
 
 export const currentLocationMarker = new L.Icon({
     iconUrl:
@@ -20,6 +20,7 @@ export const MapView = () => {
     const {
         state: { initialFocusLocation, serverLocations, clientLocations },
     } = useAppStoreContext();
+    const { toPresentableDate } = useFormatter();
 
     const getPreviousLocationMarker = (type: "server" | "client", index: number) => {
         return new L.Icon({

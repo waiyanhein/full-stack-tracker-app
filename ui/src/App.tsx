@@ -38,6 +38,7 @@ export const App = () => {
                         <p>{errorMessage}</p>
                         <button
                             onClick={() => {
+                                localStorage.clear();
                                 window.location.reload();
                             }}
                         >
