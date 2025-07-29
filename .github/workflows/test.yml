@@ -25,7 +25,7 @@ jobs:
 
       - name: Check build and syntax errors (API)
         working-directory: api
-        run: npm run build:api
+        run: npm run build
 
       - name: Install legacy docker-compose
         run: |
