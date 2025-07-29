@@ -133,6 +133,10 @@ describe("Location Tracker", () => {
         cy.get(".leaflet-marker-icon.client-current-location-marker").click({ force: true }); // first marker
         // initial current location marker popup.
         cy.get('[data-cy-id="current-location-marker-popup"]', { timeout: 10000 })
+            .then($el => {
+                cy.log(`Popup Content`, $el.text())
+            });
+        cy.get('[data-cy-id="current-location-marker-popup"]', { timeout: 10000 })
             .should("be.visible")
             .within(() => {
                 cy.contains("You are here!");
