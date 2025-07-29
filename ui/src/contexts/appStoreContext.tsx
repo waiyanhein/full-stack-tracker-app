@@ -26,9 +26,9 @@ export const AppStoreContext = createContext<AppStoreContextType | null>(null);
 
 /**
  * @notes
- * - ideally, some of the logic such as checking if the session is valid should be extracted to a separate context
- * - to promote separation of concerns.
- * - To KISS and given this is a small project, things are kept here together for now in one place.
+ * - Ideally, logic such as checking whether the session is valid should be extracted into a separate context
+ *   to promote separation of concerns.
+ * - However, to follow the KISS principle and given the small scope of this project, everything is kept in one place for now.
  */
 export const AppStoreProvider = ({ children }: { children: React.ReactNode }) => {
     const lastLocationUpdatedAt = useRef<number>(0);
@@ -39,7 +39,6 @@ export const AppStoreProvider = ({ children }: { children: React.ReactNode }) =>
         null,
     );
     const [serverLocations, setServerLocations] = useState<GeoLocationPosition[]>([]);
-    // const [ clientLocations, setClientLocations ] = useState<GeoLocationPosition[]>([]); // first element of the client locations is the current location.
     const { coords, isGeolocationAvailable, isGeolocationEnabled, timestamp } = useGeolocated({
         positionOptions: {
             enableHighAccuracy: true, // Important!
@@ -144,50 +143,6 @@ export const AppStoreProvider = ({ children }: { children: React.ReactNode }) =>
         if (!isNil(coords)) {
             handleTrackedLocationChanged(coords);
         }
-
-        // For testing – no jogging required :)
-        // const mockCoordinates = [
-        //     {
-        //         latitude: 51.558504,
-        //         longitude: -0.223221,
-        //     },
-        //     {
-        //         latitude: 51.558104,
-        //         longitude: -0.223221,
-        //     },
-        //     {
-        //         latitude: 51.558304,
-        //         longitude: -0.223021,
-        //     },
-        //     {
-        //         latitude: 51.558304,
-        //         longitude: -0.223421,
-        //     },
-        //     {
-        //         latitude: 51.55845,
-        //         longitude: -0.22305,
-        //     },
-        //     {
-        //         latitude: 51.55815,
-        //         longitude: -0.22339,
-        //     },
-        // ];
-
-        // const timer = setInterval(() => {
-        //     const randomCoordinates =
-        //         mockCoordinates[Math.floor(Math.random() * mockCoordinates.length)];
-        //     handleTrackedLocationChanged({
-        //         latitude: randomCoordinates.latitude,
-        //         longitude: randomCoordinates.longitude,
-        //         accuracy: 10,
-        //         altitude: 0,
-        //         altitudeAccuracy: 0,
-        //         heading: 0,
-        //         speed: 0,
-        //         toJSON: () => ({}),
-        //     });
-        // }, 3000);
-        // return () => clearTimeout(timer);
     }, [coords]);
 
     return (

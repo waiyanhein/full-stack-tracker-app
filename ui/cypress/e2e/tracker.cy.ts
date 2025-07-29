@@ -52,7 +52,6 @@ describe("Location Tracker", () => {
         });
 
         cy.get(`[cy-data-id="map-container"] .leaflet-container`, { timeout: 10000 });
-        //cy.get(`.leaflet-marker-icon`).should("be.visible", { timeout: 10000 });
         cy.get(`.leaflet-marker-icon.client-current-location-marker`).should("be.visible", {
             timeout: 10000,
         });

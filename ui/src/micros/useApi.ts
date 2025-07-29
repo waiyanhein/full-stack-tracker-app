@@ -94,7 +94,7 @@ export const useApi = () => {
                  */
                 throw new ApiError(response.status, "Unauthorized action!");
             } else {
-                localStorage.clear();
+                storage.clear();
                 throw new ApiError(response.status, `There was a problem with the API.`);
             }
         } catch (e) {

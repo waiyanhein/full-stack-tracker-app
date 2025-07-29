@@ -5,9 +5,6 @@ import {DeviceLocationService} from '../services/domain/deviceLocationService';
 import {DeviceLocationsResDto} from '../resDtos/deviceLocationResDto';
 import {FindNearestDeviceLocationsValidator} from '../requestValidators/findNearestDeviceLocationsValidator';
 
-/**
- * @todo - move validation logic in its own abstraction layer
- */
 @Service()
 export class DeviceLocationController {
   constructor(
@@ -17,9 +14,10 @@ export class DeviceLocationController {
   ) {}
 
   /**
-   * @TODO - refactor this implementing the retry mechanism
-   * eg - use pub/sub pattern to ensure that when workload is heavy, the data is not lost.
-   * - use FIFO Q to ensure that the data is processed in the order it was received.
+   * @TODO - Refactor this to implement a retry mechanism.
+   * For example:
+   * - Use a pub/sub pattern to ensure data is not lost during high workloads.
+   * - Use a FIFO queue to guarantee that data is processed in the order it was received.
    */
   public async ingest(req: Request, res: Response) {
     const data = await this.ingestValidator.validate(req);
@@ -31,7 +29,7 @@ export class DeviceLocationController {
 
   public async findNearestLocations(req: Request, res: Response) {
     /**
-     * @TODO - move the validation logic to validation layer.
+     * @TODO - move the validation logic into to the validation layer.
      */
     const data = await this.findNearestLocationsValidator.validateQsParams(req);
     const locations = await this.deviceLocationService.findNeastLocations({

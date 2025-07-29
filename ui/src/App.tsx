@@ -6,6 +6,7 @@ import { Tracker } from "./Tracker";
 import { ErrorBoundary } from "react-error-boundary";
 import { ApiError } from "./micros/useApi";
 import React from "react";
+import { useStorage } from "./micros/useStorage";
 
 const queryClient = new QueryClient({
     defaultOptions: {
@@ -20,6 +21,8 @@ const queryClient = new QueryClient({
 });
 
 export const App = () => {
+    const storage = useStorage();
+
     return (
         <ErrorBoundary
             fallbackRender={({ error }) => {
@@ -38,7 +41,7 @@ export const App = () => {
                         <p>{errorMessage}</p>
                         <button
                             onClick={() => {
-                                localStorage.clear();
+                                storage.clear();
                                 window.location.reload();
                             }}
                         >

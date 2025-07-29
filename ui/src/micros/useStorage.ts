@@ -10,8 +10,13 @@ export const useStorage = () => {
         localStorage.setItem(key, value);
     };
 
+    const clear = () => {
+        localStorage.clear();
+    };
+
     return {
         getItem,
         setItem,
+        clear,
     };
 };

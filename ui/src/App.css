@@ -85,9 +85,6 @@ p {
     padding: 0px;
 }
 
-.map-popup-content {
-}
-
 /* Hide logs on small screens */
 @media (max-width: 768px) {
     .tracker-logs-container {

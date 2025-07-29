@@ -13,17 +13,17 @@ export class DeviceController {
   ) {}
   /**
    * @notes
-   * - in the real-world, now allowing the same device id to be registered again would be safer.
-   * - Instead, letting those devices use the endpoint to refresh the auth token would be preferable.
-   * - That would raise other requirements or questions, such as, what if user needs to re-install the app?
+   * - In a real-world scenario, it would be safer to prevent the same device ID from being registered more than once.
+   * - Instead, existing devices should use an endpoint to refresh the auth token.
+   * - This approach introduces additional considerations, such as: what should happen if the user needs to reinstall the app?
    */
   public async register(req: Request, res: Response) {
     const inputDeviceId = req.body.deviceId ?? null;
     let device: DeviceSchema | null = null;
     /**
      * @notes
-     * - FE does not pass the device id at the moment. The endpoint simply allow passing the device id just to meet the requirement/ for the purpose of the test.
-     * - If the device id is going to be passed from the FE, we would also need to implement a mechanism to verify that the device is the trusted device.
+     * - The frontend does not currently pass the device ID. This endpoint allows it purely to satisfy the test requirement.
+     * - If the device ID were to be passed from the frontend, we would also need to implement a mechanism to verify that the device is trusted.
      */
     if (inputDeviceId) {
       device = await this.deviceService.findOneById(inputDeviceId);
@@ -39,7 +39,7 @@ export class DeviceController {
   /**
    * @notes
    * - error messages should be more generic in the real-world for security reasons.
-   * - Now messages are more specific to the purpose of the test.
+   * - The current messages are more specific to support testing purposes.
    */
   public async validateSession(req: Request, res: Response) {
     const authToken = this.authService.extractAuthToken(req);
