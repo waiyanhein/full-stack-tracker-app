@@ -10,10 +10,87 @@ import { generateTestGeoLocationPosition, mockPeriodicGeoLocationTracking } from
  * - location permission is denied
  * - if device is already registered, it should not register again.
  * - if the device is not registered, it should register (this is already covered implicitly at least)
- * - if the token is no longer valid or expired.
  * - etc.
  */
 describe("Location Tracker", () => {
+    it(`should refresh the auth session if the current auth session is expired`, () => {
+        const fakeFreshAuthToken = `eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkZha2UgVXNlciIsImlhdCI6MTY4MDAwMDAwMCwiZXhwIjoxNzAwMDAwMDAwfQ.dummy_signature_for_testing_only`;
+        cy.intercept("POST", "**/device-location", {
+            statusCode: 200,
+            body: {
+                error: false,
+            },
+        }).as(`ingestDeviceLocation`);
+        cy.intercept(
+            "GET",
+            "**/device-location?latitude=40.7128&longitude=-74.006&limit=50&radiusInKm=20",
+            {
+                statusCode: 200,
+                body: emptyDeviceLocationsResDto,
+            },
+        ).as(`fetchDevicePreviousLocations`);
+        const fakeValidateSessionResponse = {
+            refreshRequired: true,
+            error: "Session is invalid.",
+        };
+        cy.intercept("GET", "**/device/validate-session", {
+            statusCode: 200,
+            headers: {
+                authorization: `Bearer ${registerDeviceResDto.authToken}`,
+            },
+            body: fakeValidateSessionResponse,
+        }).as(`validateSession`);
+        cy.intercept(
+            {
+                method: "POST",
+                url: "**/device/refresh-session",
+                headers: {
+                    authorization: `Bearer ${registerDeviceResDto.authToken}`,
+                },
+            },
+            {
+                statusCode: 200,
+                body: {
+                    authToken: fakeFreshAuthToken,
+                },
+            },
+        ).as("refreshSession");
+        const mockPositions = [
+            generateTestGeoLocationPosition({
+                coords: {
+                    latitude: 40.7128,
+                    longitude: -74.006,
+                },
+                timestamp: new Date("2025-01-01T12:00:00Z").getTime(),
+            }),
+        ];
+
+        cy.visit("/", {
+            onBeforeLoad(win) {
+                win.localStorage.setItem(`cypress_auth_token`, registerDeviceResDto.authToken);
+                mockPeriodicGeoLocationTracking(win, 3000, mockPositions);
+            },
+        });
+
+        cy.get(`[cy-data-id="map-container"] .leaflet-container`, { timeout: 10000 }).should(
+            "be.visible",
+        );
+        cy.wait("@validateSession").then((interception) => {
+            expect(interception?.response?.body).to.deep.equal(fakeValidateSessionResponse);
+        });
+        cy.wait("@refreshSession").then((interception) => {
+            expect(interception?.response?.body).to.deep.equal({
+                authToken: fakeFreshAuthToken,
+            });
+        });
+        cy.window().then((win) => {
+            // assert that the auth token is updated in the local storage.
+            expect(win.localStorage.getItem(`cypress_auth_token`)).to.deep.equal(
+                fakeFreshAuthToken,
+            );
+        });
+    });
+
     it("should render current location marker in the map once the device's current location is detected", () => {
         cy.intercept("POST", "**/device-location", {
             statusCode: 200,

@@ -124,6 +124,14 @@ export const useApi = () => {
                 authToken: authToken ?? undefined,
             });
         },
+        refreshSession: async () => {
+            const authToken = storage.getItem(config.getConfig().storage.authTokenKey);
+            return makeApiRequest<{ authToken: string }>({
+                path: "/device/refresh-session",
+                method: "POST",
+                authToken: authToken ?? undefined,
+            });
+        },
     };
 
     const deviceLocation = {

@@ -56,6 +56,9 @@ export const AppStoreProvider = ({ children }: { children: React.ReactNode }) =>
     const registerMutation = useMutation<RegisterResDto>({
         mutationFn: () => api.device.register(),
     });
+    const refreshSessionMutation = useMutation<{ authToken: string }>({
+        mutationFn: () => api.device.refreshSession(),
+    });
     const registerLocationMutation = useMutation<void, Error, GeoLocationPosition>({
         mutationFn: (location) => api.deviceLocation.ingest(location),
     });
@@ -126,7 +129,7 @@ export const AppStoreProvider = ({ children }: { children: React.ReactNode }) =>
         } else {
             const result = await validationSessionQuery.refetch();
             if (result.data?.refreshRequired) {
-                const result = await registerMutation.mutateAsync();
+                const result = await refreshSessionMutation.mutateAsync();
                 storage.setItem(appConfig.storage.authTokenKey, result.authToken);
                 isRegisteredRef.current = true;
             } else {
