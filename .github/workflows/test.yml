@@ -19,9 +19,13 @@ jobs:
         with:
           node-version-file: .tool-versions
 
-      - name: Install dependencies
+      - name: Install dependencies (API)
         working-directory: api
         run: npm install
+
+      - name: Check build and syntax errors (API)
+        working-directory: api
+        run: npm run build:api
 
       - name: Install legacy docker-compose
         run: |
