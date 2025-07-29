@@ -27,7 +27,7 @@ jobs:
 
       - name: Check build and syntax errors (API)
         working-directory: api
-        run: npm run build
+        run: npm run build && npm run lint
 
       - name: Install legacy docker-compose
         run: |
@@ -59,6 +59,10 @@ jobs:
       - name: Install dependencies (UI)
         working-directory: ui
         run: npm ci
+
+      - name: Check build and syntax errors (UI)
+        working-directory: ui
+        run: npm run build && npm run lint
 
       - name: Install wait-on
         run: npm install -g wait-on
