@@ -59,11 +59,17 @@ describe("Location Tracker", () => {
         cy.get(`.leaflet-marker-icon.client-current-location-marker`).click({
             force: true,
         });
+        // cy.get('[data-cy-id="current-location-marker-popup"]', { timeout: 10000 })
+        //     .then($el => {
+        //         const content = $el.text();
+        //         cy.log(`Popup content: ${content}`);
+        //         console.log('Popup content:', content);
+        //     });
         cy.get('[data-cy-id="current-location-marker-popup"]', { timeout: 10000 })
-            .then($el => {
-                const content = $el.text();
-                cy.log(`Popup content: ${content}`);
-                console.log('Popup content:', content);
+            .should("be.visible")
+            .invoke("text")
+            .then((text) => {
+                cy.task("log", `Popup content: ${text}`);
             });
 
         cy.get('[data-cy-id="current-location-marker-popup"]', { timeout: 10000 })
@@ -138,10 +144,6 @@ describe("Location Tracker", () => {
         // ensure that the initial current location is the one added last.
         cy.get(".leaflet-marker-icon.client-current-location-marker").click({ force: true }); // first marker
         // initial current location marker popup.
-        cy.get('[data-cy-id="current-location-marker-popup"]', { timeout: 10000 })
-            .then($el => {
-                cy.log(`Popup Content`, $el.text())
-            });
         cy.get('[data-cy-id="current-location-marker-popup"]', { timeout: 10000 })
             .should("be.visible")
             .within(() => {

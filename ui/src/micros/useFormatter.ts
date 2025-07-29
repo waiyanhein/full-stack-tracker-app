@@ -1,7 +1,7 @@
 export const useFormatter = () => {
     const toPresentableDate = (datetime: Date | string) => {
         const date = typeof datetime === "string" ? new Date(datetime) : datetime;
-    
+
         return date.toLocaleString(undefined, {
             year: "numeric",
             month: "long",
@@ -13,8 +13,8 @@ export const useFormatter = () => {
             timeZone: "UTC",
         });
     };
-    
+
     return {
         toPresentableDate,
-    }
-}
+    };
+};

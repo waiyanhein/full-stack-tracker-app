@@ -39,7 +39,7 @@ const getEnvVariable = (name: string, envSource: "window" | "import.meta.env"): 
     }
 
     return value ?? "";
-}
+};
 
 const getEnvSource = (): "window" | "import.meta.env" => {
     let value = window.env?.["ENV_VAR_SOURCE"];
@@ -47,8 +47,8 @@ const getEnvSource = (): "window" | "import.meta.env" => {
         value = import.meta.env["ENV_VAR_SOURCE"];
     }
 
-    return value === "window" ? "window": "import.meta.env";
-}
+    return value === "window" ? "window" : "import.meta.env";
+};
 
 export const useConfig = () => {
     const getConfig = (): Config => {
