@@ -1,9 +1,12 @@
 #!/bin/bash
 
-# Fail on error
-set -eu  # Fail on unset variables and any error
+# Exit on error and undefined variable
+set -eu
 
-# Parse --version flag
+# ============================
+# 🚀 Parse CLI flags
+# ============================
+
 IMAGE_VERSION=""
 for arg in "$@"; do
   case $arg in
@@ -19,23 +22,27 @@ for arg in "$@"; do
   esac
 done
 
-# Check if version is set and not empty
 if [ -z "$IMAGE_VERSION" ]; then
-  echo "❌ Error: --version flag is required (e.g. --version=v1)"
+  echo "❌ Error: --version flag is required (e.g. --version=v1.0.0)"
   exit 1
 fi
 
-# set the credentials for the deployment
-# @IMPORTANT - in the real-world these credentials/ secrets will be coming from a secure place.
-# for example, if we are using Github actions, they will be coming from the Github secrets.
-# or they can be coming from the AWS secrets manager/ SSM parameter store. (the list goes on)
-# But they will not be hardcoded here for sure.
+# ============================
+# 🔐 Define secrets and credentials
+# ============================
+
+# These would normally come from GitHub Secrets, AWS SSM, Vault, etc.
 export IMAGE_VERSION=$IMAGE_VERSION
 export DB_USER=root
 export DB_PASSWORD=password
 export DB_NAME=root
 export DB_HOST=postgres
+export DB_PORT=5432
+export DATABASE_URL="postgres://${DB_USER}:${DB_PASSWORD}@${DB_HOST}:${DB_PORT}/${DB_NAME}?sslmode=disable"
 
+# ============================
+# 🔐 Helper: Create or update secrets
+# ============================
 create_secret() {
   local secret_name="$1"
   local env_key="$2"
@@ -51,19 +58,51 @@ create_secret() {
     --dry-run=client -o yaml | kubectl apply -f -
 }
 
-DATABASE_URL="postgres://${DB_USER}:${DB_PASSWORD}@${DB_HOST}:5432/${DB_NAME}?sslmode=disable"
-
-create_secret database-url DATABASE_URL "postgres://${DB_USER}:${DB_PASSWORD}@${DB_HOST}:5432/${DB_NAME}?sslmode=disable"
+# ============================
+# 🔐 Create required Kubernetes secrets
+# ============================
+echo "🔐 Creating/updating secrets..."
+create_secret database-url DATABASE_URL "$DATABASE_URL"
 create_secret auth-token-private-key AUTH_TOKEN_PRIVATE_KEY "production-fake-jwt-token-private-key"
 create_secret auth-token-expires-in AUTH_TOKEN_EXPIRES_IN "2592000"
 
+# ============================
+# 🚢 Deploy application via Kustomize
+# ============================
+echo "🚀 Deploying app with image version: $IMAGE_VERSION"
 kustomize build ./kustomize/overlay/local/api | envsubst | kubectl apply -f -
 
+# ============================
+# 🔁 Restart Deployments
+# ============================
+echo "♻️ Restarting deployments..."
 kubectl rollout restart deployment location-tracker-api postgres
 
+# ============================
+# ⏳ Wait for Postgres readiness
+# ============================
+echo "⏳ Waiting for Postgres pod to be ready..."
+kubectl wait --for=condition=ready pod -l app=postgres --timeout=60s
+
+# ============================
+# 🛠️ Run dbmate migration job
+# ============================
 echo "📂 Running Dbmate migration job..."
-# Delete previous job if exists (Kubernetes won't re-run completed jobs by default)
 kubectl delete job run-dbmate-migrations --ignore-not-found
+
 envsubst < ./kustomize/base/data/dbmate-job.yaml | kubectl apply -f -
 
-echo "✅ Changed applied to Kubernetes"
+# Optional: Wait and stream logs (comment out if not needed)
+echo "⏱️ Waiting for dbmate job to complete..."
+kubectl wait --for=condition=complete job/run-dbmate-migrations --timeout=60s || {
+  echo "❌ Dbmate job failed or timed out"
+  exit 1
+}
+
+echo "📜 Dbmate job logs:"
+kubectl logs -l job-name=run-dbmate-migrations --tail=100
+
+# ============================
+# ✅ Done
+# ============================
+echo "✅ Changes applied to Kubernetes successfully!"
